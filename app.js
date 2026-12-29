@@ -1,4 +1,4 @@
-/* Carga, app pessoal de treino. Dados de exercícios: RepDB (repdb.co), licença de uso em app com atribuição. */
+/* E-Fit, app pessoal de treino. Dados de exercícios: RepDB (repdb.co), licença de uso em app com atribuição. */
 (function(){
 "use strict";
 
@@ -320,7 +320,7 @@ function tick(i, j){
   if(!num(s.r)){ toast(EX(item.ex).t === "t" ? "Coloque os segundos" : "Coloque as repetições"); return; }
   s.done = true; s.at = Date.now(); unlockAudio(); buzz(12); try{ livePR(i, j); }catch(e){ console.warn(e); }
   const next = a.items[i+1];
-  if(item.sg && next && next.sg === item.sg){ toast("Superset: agora " + EX(next.ex).name); a.restEnd = 0; }
+  if(item.sg && next && next.sg === item.sg){ toast("Superset: now " + EX(next.ex).name); a.restEnd = 0; }
   else startRest(s.k === "w" ? Math.min(60, item.rest || S.settings.rest) : (item.rest || S.settings.rest));
   saveCore(); renderWork();
 }
@@ -413,7 +413,7 @@ Object.assign(IC, {
 const MIMG = {"Peito":"pectoralis-major","Costas":"latissimus-dorsi","Ombros":"lateral-deltoid","Trapézio":"trapezius","Bíceps":"biceps-brachii","Tríceps":"triceps-brachii","Antebraço":"forearm-flexors","Abdômen":"rectus-abdominis","Lombar":"erector-spinae","Glúteos":"gluteus-maximus","Quadríceps":"quadriceps","Posterior":"hamstrings","Adutores":"adductors","Panturrilha":"gastrocnemius"};
 const EQIMG = {barra:"barbell",halter:"dumbbell",cabo:"cable",maquina:"chest-press-machine",smith:"smith-machine",ez:"ez-bar",kettlebell:"kettlebell",corpo:"pull-up-bar",elastico:"resistance-band",outro:"stability-ball"};
 const mimg = g => MIMG[g] ? `mus/${MIMG[g]}.webp` : "";
-const SHORT = {arc:"Meu plano ARC",ppl6:"PPL 6 dias",ppl3:"PPL 3 dias",ul4:"Upper Lower",fb3:"Full body",sl5x5:"5 x 5",str4:"Força 4 dias",tiers:"T1 T2 T3",gvt:"10 x 10",phul:"Força + massa",bro5:"5 dias split",arnold:"Split Arnold",glute3:"Glúteos",machines:"Só máquinas",home:"Em casa",calis:"Calistenia",core:"Core",arms:"Braços",
+const SHORT = {wglute4:"Glutes and legs",wfb3:"Full body starter",wlower5:"Lower focus 5 days",wstr3:"Strength basics",whome3:"Home glutes","w-glute30":"Glute burner","w-upper40":"Upper sculpt",arc:"Meu plano ARC",ppl6:"PPL 6 dias",ppl3:"PPL 3 dias",ul4:"Upper Lower",fb3:"Full body",sl5x5:"5 x 5",str4:"Força 4 dias",tiers:"T1 T2 T3",gvt:"10 x 10",phul:"Força + massa",bro5:"5 dias split",arnold:"Split Arnold",glute3:"Glúteos",machines:"Só máquinas",home:"Em casa",calis:"Calistenia",core:"Core",arms:"Braços",
   "w-full30":"30 min","w-shoulders":"Ombros 3D","w-back":"Costas largas","w-chest":"Peito sem supino","w-quads":"Quadríceps","w-post":"Posterior","w-arms":"Pump de braço","w-core15":"Core 15","w-forearm":"Antebraço","w-cardio":"Cardio leve"};
 const POSTER_BG = ["#b8321f","#20242c","#5a1f8a","#0f5f55","#7a1d2e","#1c3f7a","#8a4b12","#2c2c2e","#14532d","#831843"];
 const pbg = p => POSTER_BG[Math.max(0, PROGS.indexOf(p)) % POSTER_BG.length];
@@ -531,7 +531,7 @@ function viewExplore(){
   const cur = S.prog && S.prog.id;
   return head +
     carousel("Populares", ["ppl6","ul4","fb3","sl5x5","bro5","arnold"].map(P).filter(Boolean), p => p.id === cur ? "Seguindo" : "") +
-    carousel("Recomendados para você", ["arc","phul","ppl3","machines","glute3"].map(P).filter(Boolean), p => p.id === cur ? "Seguindo" : p.id === "arc" ? "Seu plano" : "") +
+    carousel("Recomendados para você", (prof().sex === "f" ? ["wglute4","wfb3","wstr3","whome3","glute3"] : ["arc","phul","ppl3","machines","glute3"]).map(P).filter(Boolean), p => p.id === cur ? "Seguindo" : p.id === "arc" ? "Seu plano" : "") +
     carousel("Ganhar massa", by("Hipertrofia")) + carousel("Ficar mais forte", by("Força")) +
     carousel("Em casa ou pouco equipamento", by("Em casa")) +
     carousel("Push Pull Legs e outras divisões", ["ppl6","ppl3","arc","arnold","bro5","ul4","phul"].map(P).filter(Boolean)) +
@@ -680,7 +680,7 @@ function youOv(){
   const all = Object.values(W), first = all.length ? Math.min(...all.map(w => w.start)) : null;
   const H = hist(); let prs = 0; for(const id in H){ let best = 0; H[id].slice().reverse().forEach(s => { const v = bestE1(s, S.settings.unit); if(v > best + .01){ if(best) prs++; best = v; } }); }
   const ctx = {n:all.length, st:streak(), v:all.reduce((t,w) => t + volume(w, S.settings.unit), 0), pr:prs};
-  return levelCard() + ranksCard() + `<div class="seg">${per}</div><p class="sub" style="margin:16px 0 0">Esta semana</p><b class="big">${metFmt(cur)}</b>
+  return levelCard() + `<div class="seg">${per}</div><p class="sub" style="margin:16px 0 0">Esta semana</p><b class="big">${metFmt(cur)}</b>
     <svg class="chart" data-chart="wk" role="img" aria-label="Evolução semanal"></svg><div class="chips" style="margin-top:6px">${mets}</div>
     <div class="hr"></div>
     <div class="row" style="flex-wrap:nowrap"><div class="grow"><h2 style="font-size:1.4rem">Recuperação muscular</h2><p class="sub" style="margin:2px 0 0">Quais músculos estão prontos para treinar</p></div><span class="ringsm" style="--p:${rec._avg}"><span>${rec._avg}%</span></span></div>
@@ -846,7 +846,7 @@ function pageSettings(){
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:12px"><label class="field"><span>Descanso (s)</span><input inputmode="numeric" value="${st.rest}" data-in="set" data-f="rest"></label><label class="field"><span>Incremento</span><input inputmode="decimal" value="${unit==="kg"?st.incKg:st.incLb}" data-in="set" data-f="${unit==="kg"?"incKg":"incLb"}"></label><label class="field"><span>Barra (${unit})</span><input inputmode="decimal" value="${unit==="kg"?st.barKg:st.barLb}" data-in="set" data-f="${unit==="kg"?"barKg":"barLb"}"></label></div>
     <div class="sec"><h2>Equipamentos da academia</h2></div><p class="sub" style="margin:-4px 0 10px">Desmarque o que não existe ou vive ocupado. As trocas sugeridas ignoram esses equipamentos.</p><div class="row">${eq}</div>
     <div class="sec"><h2>Notificações</h2></div>
-    <button class="setl" data-a="push" data-k="notif">${ico("bell")}<span class="grow"><b>Notificações no celular</b><div class="sub">${S.notif && S.notif.on ? "Ligadas, estilo "+esc(S.notif.tone) : "Desligadas"}</div></span>${ico("chev")}</button>
+    <button class="setl" data-a="push" data-k="notif">${ico("bell")}<span class="grow"><b>Notificações no celular</b><div class="sub">${S.notif && S.notif.on ? "On, "+esc(S.notif.tone)+" style" : "Off"}</div></span>${ico("chev")}</button>
     <div class="sec"><h2>Integrações</h2></div>
     <button class="setl" data-a="goalsSheet">${ico("food")}<span class="grow"><b>Metas de dieta</b><div class="sub">${S.nutri && S.nutri.kcal ? fmt0(S.nutri.kcal)+" kcal · protein "+fmt0(S.nutri.p)+" g" : "Not set yetinidas"}</div></span>${ico("chev")}</button>
     <button class="setl" data-a="push" data-k="coach">${ico("spark")}<span class="grow"><b>Assistentes de IA</b><div class="sub">Converse com o Claude ou o ChatGPT sobre seus treinos</div></span>${ico("chev")}</button>
@@ -906,8 +906,8 @@ function md(t){
   if(inList) out += "</ul>"; return out || "…";
 }
 function claudeLink(q){ return "https://claude.ai/new?q=" + encodeURIComponent(coachPrompt(q)); }
-function coachPrompt(q){ return `You are my strength training and nutrition coach. Use the data from my workout app below to help me. Answer in English, direct and practical.\n\n${trainingSummary(5)}\n\nMinha pergunta: ${q || "Review my last weeks and tell me what to adjust."}`; }
-function gptLink(q){ const prompt = `You are my strength training coach. Use the data from my workout app below to help me. Answer in English, direct and practical.\n\n${trainingSummary(5)}\n\nMinha pergunta: ${q || "Analise minhas últimas semanas e sugira ajustes de carga, volume e exercícios."}`; return "https://chatgpt.com/?q=" + encodeURIComponent(prompt.slice(0, 3500)); }
+function coachPrompt(q){ return `You are my strength training and nutrition coach. Use the data from my workout app below to help me. Answer in English, direct and practical.\n\n${trainingSummary(5)}\n\nMy question: ${q || "Review my last weeks and tell me what to adjust."}`; }
+function gptLink(q){ const prompt = `You are my strength training coach. Use the data from my workout app below to help me. Answer in English, direct and practical.\n\n${trainingSummary(5)}\n\nMy question: ${q || "Review my last few weeks and suggest changes to weight, volume and exercises."}`; return "https://chatgpt.com/?q=" + encodeURIComponent(prompt.slice(0, 3500)); }
 function pageCoach(){
   const chat = ui.chat, busy = !!ui.chatCtl;
   const ok = window.claude ? R.sample !== null : !!(window.CargaAI && CargaAI.ready());
@@ -1163,7 +1163,7 @@ async function shareCard(w){
   const gr = x.createLinearGradient(0, 0, 1080, 1350); gr.addColorStop(0, "#15171d"); gr.addColorStop(1, "#0a0b0f");
   x.fillStyle = gr; x.fillRect(0, 0, 1080, 1350);
   x.fillStyle = "#ff6a2b"; x.fillRect(0, 0, 1080, 14);
-  x.fillStyle = "#ff6a2b"; x.font = "900 44px Archivo, sans-serif"; x.fillText("CARGA", 72, 110);
+  x.fillStyle = "#ff6a2b"; x.font = "900 44px Archivo, sans-serif"; x.fillText("E-FIT", 72, 110);
   x.fillStyle = "#8a92a0"; x.font = "500 34px Inter, sans-serif"; x.fillText(dayLabel(w.start), 72, 170);
   x.fillStyle = "#ffffff"; x.font = "900 104px Archivo, sans-serif";
   let name = w.name; while(x.measureText(name).width > 940 && name.length > 4) name = name.slice(0, -2);
@@ -1183,7 +1183,7 @@ async function shareCard(w){
     x.fillStyle = "#fff"; x.fillText(n, 600, 600 + i*92);
     x.fillStyle = "#8a92a0"; x.font = "500 26px Inter, sans-serif"; x.fillText(`${it.sets.length} ${it.sets.length===1?"série":"séries"}${b && b.r ? " · melhor "+(b.w ? fmt(b.w)+" × " : "")+fmt(b.r) : ""}`, 600, 636 + i*92);
   });
-  x.fillStyle = "#8a92a0"; x.font = "500 26px Inter, sans-serif"; x.fillText("Feito com Carga", 72, 1290);
+  x.fillStyle = "#8a92a0"; x.font = "500 26px Inter, sans-serif"; x.fillText("Made with E-Fit", 72, 1290);
   const url = c.toDataURL("image/png");
   const box = $("shareBox"); if(box) box.innerHTML = `<img src="${url}" alt="Cartão do treino ${esc(w.name)}">`;
 }
@@ -1339,7 +1339,7 @@ const ACT = {
 };
 function importText(txt){
   let o; try{ o = JSON.parse(txt); }catch(e){ toast("Esse texto não é um backup válido"); return; }
-  if(!o || o.app !== "carga" || !o.core || !o.core.routines){ toast("Esse texto não é um backup do Carga"); return; }
+  if(!o || o.app !== "carga" || !o.core || !o.core.routines){ toast("That text isn't an E-Fit backup"); return; }
   const keep = S.active; S = adopt(o.core); if(keep) S.active = keep;
   const del = new Set(S.deleted || []); for(const id in (o.workouts||{})) if(!del.has(id)) W[id] = o.workouts[id];
   for(const k in (o.food||{})) if(!F[k] || (o.food[k].upd||0) > (F[k].upd||0)) saveDay(Object.assign({}, o.food[k]));
@@ -1794,8 +1794,8 @@ function progSections(){
   return [
     ["mine","Meus programas", PROGS.filter(p => p.custom)],
     ["pop","Populares", P(["ppl6","ul4","vtaper4","pb4","aesthetic5","phul","arnold","bro6","sl5x5"])],
-    ["rec","Recomendados para você", P(["arc","chestspec","hybrid5","vtaper4","legspec","ppla6"])],
-    ["aes","Estética masculina", by("Estética")],
+    ["rec","Recomendados para você", P(prof().sex === "f" ? ["wglute4","wfb3","wstr3","wlower5","whome3","glute3"] : ["arc","chestspec","hybrid5","vtaper4","legspec","ppla6"])],
+    ...(prof().sex === "f" ? [["fem","Women's training", by("Feminino")], ["aes","Men's aesthetics", by("Estética")]] : [["aes","Men's aesthetics", by("Estética")], ["fem","Women's training", by("Feminino")]]),
     ["hyp","Ganhar massa", by("Hipertrofia")],
     ["str","Força e powerbuilding", by("Força","Powerbuilding")],
     ["spec","Especialização", PROGS.filter(p => !p.custom && (p.goal||[]).includes("Especialização"))],
@@ -1915,24 +1915,22 @@ function shXinfo(){
 }
 function chipsInfo(e){ return [EQL[e.k]||"Outros", DIFF[e.d]||"", e.m === "c" ? "Composto" : "Isolado", e.u ? "Unilateral" : ""].filter(Boolean).map(t => `<span class="chip" style="font-size:.76rem;padding:5px 11px">${esc(t)}</span>`).join(""); }
 
-/* ---------- mapa muscular com primários e secundários ---------- */
+/* ---------- shaded body map, male or female figure ---------- */
 function bodySVG(vals, opt){
   opt = opt || {}; const P = opt.pal || palette();
+  const lum = a => .299*a[0] + .587*a[1] + .114*a[2], dark = lum(P.sil) < 128;
   const max = Math.max(opt.scale || 1, ...Object.values(vals));
-  const fill = g => { if(opt.colors) return opt.colors[g] || rgb(P.mus); if(opt.cats){ const c = opt.cats[g]; return c === "p" ? "#ff453a" : c === "s" ? "#0a84ff" : rgb(P.mus); } const v = vals[g] || 0; return v > 0 ? rgb(mix(P.mus, P.acc, .25 + .75*Math.min(1, v/max))) : rgb(P.mus); };
-  const fig = (map, dx, label) => {
-    const side = sh => sh.map(d => `<path d="${d}"/>`).join("");
-    let s = `<g transform="translate(${dx},0)"><g fill="${rgb(P.sil)}"><ellipse cx="50" cy="15" rx="9.5" ry="11.5"/><rect x="45" y="23" width="10" height="9" rx="3"/>${side(SIL)}<g transform="matrix(-1 0 0 1 100 0)">${side(SIL)}<ellipse cx="17" cy="97" rx="3.8" ry="5.5"/></g><ellipse cx="17" cy="97" rx="3.8" ry="5.5"/></g>`;
-    for(const g in map){ s += `<g fill="${fill(g)}" data-g="${esc(g)}">${side(map[g])}<g transform="matrix(-1 0 0 1 100 0)">${side(map[g])}</g></g>`; }
-    if(opt.labels !== false) s += `<text x="50" y="214" text-anchor="middle" font-size="8" font-family="Inter,system-ui,sans-serif" fill="${rgb(P.mut)}">${label}</text>`;
-    return s + `</g>`;
-  };
-  return `<svg class="body" viewBox="0 0 215 220" role="img" aria-label="${esc(opt.aria || "Mapa muscular")}" xmlns="http://www.w3.org/2000/svg">${fig(FRONT, 2, "Frente")}${fig(BACK, 113, "Costas")}</svg>`;
+  const base = dark ? mix(P.mus, [255,255,255], .06) : mix(P.mus, [0,0,0], .02);
+  const fill = g => { if(opt.colors) return opt.colors[g] || rgb(base); if(opt.cats){ const c = opt.cats[g]; return c === "p" ? "#ff453a" : c === "s" ? "#ff9f0a" : rgb(base); } const v = vals[g] || 0; return v > 0 ? rgb(mix(dark ? [120,52,30] : [255,196,170], P.acc, .35 + .65*Math.min(1, v/max))) : rgb(base); };
+  const pal = dark ? {sk1:rgb(mix(P.sil, [255,255,255], .16)), sk2:rgb(mix(P.sil, [0,0,0], .15)), hi:.32, lo:.45, spec:.55, edge:.55, shadow:.6, label:rgb(P.mut)}
+                   : {sk1:rgb(mix(P.sil, [255,255,255], .3)), sk2:rgb(mix(P.sil, [0,0,0], .06)), hi:.6, lo:.16, spec:.5, edge:.26, shadow:.22, label:rgb(P.mut)};
+  const fem = opt.fem != null ? opt.fem : prof().sex === "f";
+  return window.bodyFigure3D({pal, fem, fill, labels:opt.labels, aria:esc(opt.aria || "Muscle map"), frontLabel:"Front", backLabel:"Back"});
 }
 function muscleCats(e){ const c = {}; (e.s||[]).forEach(m => { const g = MUSGRP[m]; if(g) c[g] = "s"; }); (e.p||[]).forEach(m => { const g = MUSGRP[m]; if(g) c[g] = "p"; }); if(!Object.keys(c).length && e.g) c[e.g] = "p"; return c; }
 function muscleLegend(e){
   const nm = list => list.map(m => MUSPT[m] || m).filter((x,i,a) => a.indexOf(x) === i).join(", ");
-  return `<div class="mleg"><div><i style="background:#ff453a"></i><b>Músculos principais</b><span>${esc(nm(e.p||[]) || e.g)}</span></div>${(e.s||[]).length ? `<div><i style="background:#0a84ff"></i><b>Músculos secundários</b><span>${esc(nm(e.s))}</span></div>` : ""}</div>`;
+  return `<div class="mleg"><div><i style="background:#ff453a"></i><b>Músculos principais</b><span>${esc(nm(e.p||[]) || e.g)}</span></div>${(e.s||[]).length ? `<div><i style="background:#ff9f0a"></i><b>Músculos secundários</b><span>${esc(nm(e.s))}</span></div>` : ""}</div>`;
 }
 
 /* ---------- padrões de força ---------- */
@@ -1940,11 +1938,13 @@ const STD = {
   "squat":[141,206,287,381,483], "deadlift":[173,246,336,440,552], "bench-press":[103,154,217,291,372], "incline-bench-press":[98,142,196,260,329],
   "ohp":[71,99,139,183,231], "seated-barbell-overhead-press":[66,99,141,192,247], "push-press":[82,126,183,251,325], "hex-bar-deadlift":[201,276,366,472,582], "goblet-squat":[30,56,93,140,192]
 };
+/* female averages from Strength Level, lb at about 145 lb body weight; lifts without a verified female table show no card for women */
+const STDF = {"squat":[65,107,161,227,300], "bench-press":[38,69,111,164,223], "ohp":[33,51,73,100,129], "hip-thrust":[78,140,225,329,448]};
 const LVL = ["Iniciante","Novato","Intermediário","Avançado","Elite"];
 function strengthCard(id){
-  const st = STD[id]; if(!st) return "";
+  const fem = prof().sex === "f", st = (fem ? STDF : STD)[id]; if(!st) return "";
   const unit = S.settings.unit, bwl = (() => { const kg = bwKg(); return kg ? kg/0.45359237 : null; })();
-  const k = bwl ? Math.pow(bwl/181, .67) : 1, adj = st.map(v => v*k), toU = v => unit === "kg" ? v*0.45359237 : v;
+  const k = bwl ? Math.pow(bwl/(fem ? 145 : 181), .67) : 1, adj = st.map(v => v*k), toU = v => unit === "kg" ? v*0.45359237 : v;
   const H = sessions(id), one = H.length ? Math.max(...H.map(s => bestE1(s, "lb"))) : 0;
   let pos = 0, lvl = -1; if(one){ for(let i = 0; i < 5; i++) if(one >= adj[i]) lvl = i; const lo = lvl < 0 ? 0 : adj[lvl], hi = lvl >= 4 ? adj[4]*1.2 : adj[lvl+1]; pos = Math.min(1, ((lvl < 0 ? 0 : lvl) + Math.min(1, (one - lo)/(hi - lo)))/5); }
   const W_ = 300, H_ = 90, curve = Array.from({length:61}, (_,i) => { const x = i/60, y = Math.exp(-Math.pow((x-.42)/.17, 2)/2); return `${(x*W_).toFixed(1)},${(H_-8-y*(H_-20)).toFixed(1)}`; }).join(" ");
@@ -1952,7 +1952,7 @@ function strengthCard(id){
   return `<div class="card strength"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><b style="font-size:1.05rem">Quão forte você é?</b><div class="sub">${one ? `1RM estimado ${fmt(toU(one),0)} ${unit}${bwl ? ` · ${fmt(one/bwl,2)}x seu peso` : ""}` : "Registre uma série para ver seu nível."}</div></div>${one ? `<span class="lvl l${Math.max(0,lvl)}">${lvl < 0 ? "Abaixo de iniciante" : LVL[lvl]}</span>` : ""}</div>
     <svg viewBox="0 0 ${W_} ${H_}" class="bell" aria-hidden="true"><defs><linearGradient id="bellg" x1="0" x2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs><polygon points="0,${H_-8} ${curve} ${W_},${H_-8}" fill="url(#bellg)" opacity=".22"/><polyline points="${curve}" fill="none" stroke="url(#bellg)" stroke-width="2.2"/>${one ? `<line x1="${mx}" x2="${mx}" y1="${my}" y2="${H_-8}" stroke="var(--ink)" stroke-dasharray="3 3"/><circle cx="${mx}" cy="${my}" r="5.5" fill="#ff6b1a" stroke="var(--bg)" stroke-width="2"/>` : ""}</svg>
     <div class="lvls">${LVL.map((l,i) => `<div class="${i===lvl?"on":""}"><b>${fmt(roundTo(toU(adj[i]), unit === "kg" ? 2.5 : 5),0)}</b><small>${altU(roundTo(toU(adj[i]), unit === "kg" ? 2.5 : 5), unit)}</small><span>${l}</span></div>`).join("")}</div>
-    <p class="sub" style="font-size:.72rem;margin:8px 0 0">Referência aproximada para homens, baseada nas médias públicas do Strength Level e ajustada pelo seu peso corporal. Não considera idade.</p></div>`;
+    <p class="sub" style="font-size:.72rem;margin:8px 0 0">${fem ? "Rough reference for women" : "Rough reference for men"}, based on Strength Level's public averages and adjusted for your body weight. Doesn't account for age.</p></div>`;
 }
 
 /* ---------- página do exercício ---------- */
@@ -2069,6 +2069,7 @@ const GUIDES = [
   {id:"sleep", ic:"user", c:"#5e5ce6", t:"Sleep and recovery", s:"Where muscle grows", b:`<p>Short sleep hurts strength, recovery and appetite control. For hard training, <b>7 to 9 hours</b> is the target.</p><ul><li>A regular schedule matters as much as the hours.</li><li>Exam weeks call for less volume, not more.</li><li>The app's muscle recovery is an estimate from your sets. It doesn't know how you slept.</li></ul>`},
   {id:"deload", ic:"swap", c:"#ff375f", t:"Deload", s:"When to back off", b:`<p>A deload is a week with about half the sets and comfortable weights. It clears accumulated fatigue.</p><ul><li>Do one every 4 to 8 weeks, or when strength drops on several lifts in a row.</li><li>Lingering joint pain and no motivation to train are signs too.</li><li>There is a ready-made deload workout in Explore.</li></ul>`},
   {id:"nobench", ic:"dumb", c:"#00b39b", t:"Chest without flat bench", s:"Alternatives that work", b:`<p>The chest grows with any exercise that stretches and contracts the pecs under load. The bench is optional.</p><ul><li><b>Seated chest press machine</b> and <b>cable chest press</b>: the same movement, with less stress on the shoulder.</li><li><b>Landmine press</b>: great for the upper chest.</li><li><b>Dips</b> with the torso leaning forward.</li><li><b>Cable fly and pec deck</b> for a loaded stretch.</li></ul><p>With "Avoid lying bench press" on, the app swaps these exercises in programs by itself.</p>`},
+  {id:"women", ic:"dumb", c:"#ff5e8a", t:"Training as a woman", s:"What changes and what doesn't", b:`<p>Women build muscle and strength at about the same relative rate as men. The same rules work: enough hard sets, close to failure, a bit more weight or reps over time.</p><ul><li>Many women recover faster between sets and handle a little more volume, so 12 to 20 sets per muscle a week is a fair range once you're past the first months.</li><li>Lifting heavy won't make you bulky by accident. Size comes from years of surplus eating and training.</li><li>Protein targets are the same per kg of body weight, about 1.6 g/kg.</li><li>Research on planning training around the menstrual cycle is mixed and mostly weak. Train by how you feel that day, and keep logging so the app sees the trend.</li></ul><p>Set your sex in the profile and the app uses female strength references, a female body map and recommends the programs under Women's training.</p>`},
   {id:"bodytype", ic:"user", c:"#ff9f0a", t:"Body type", s:"What it changes and what it doesn't", b:`<p>Ectomorph, mesomorph and endomorph are useful shorthand for how easily you gain weight, not fixed categories. Research doesn't support training each type differently in any big way.</p><ul><li><b>Ectomorph</b> (gains slowly): the app sets a larger calorie surplus and more carbs, and the coach keeps sessions shorter with longer rest, so you can recover and eat enough.</li><li><b>Endomorph</b> (gains easily): a smaller surplus and more protein.</li><li><b>Mesomorph</b> or not set: standard targets.</li></ul><p>Your weight trend beats any label. If the scale doesn't move in two weeks, the diet tab will tell you to adjust.</p>`}
 ];
 function guidesCarousel(){ return `<div class="sec"><h2>Aprender</h2></div><div class="car">${GUIDES.map(g => `<button class="gcard" data-a="push" data-k="guide" data-v="${g.id}" style="--gc:${g.c}"><span class="gi">${ico(g.ic)}</span><b>${esc(g.t)}</b><span>${esc(g.s)}</span></button>`).join("")}</div>`; }
@@ -2261,27 +2262,6 @@ function xpData(){
   const v = {xp, lvl, into:xp-acc, need, name:LEVELS[Math.min(LEVELS.length-1, Math.floor((lvl-1)/2))]};
   xpC = {k:key, v}; return v;
 }
-/* ---------- muscle ranks: weeks in the last 8 with enough sets to grow ---------- */
-const RANKS = [["Unranked",null],["Iron","#8a929c"],["Bronze","#c8834e"],["Silver","#c3ccd8"],["Gold","#f2b632"],["Platinum","#6fe0cf"]];
-const BIGM = {"Peito":1,"Costas":1,"Ombros":1,"Quadríceps":1,"Posterior":1,"Glúteos":1};
-function muscleRanks(){
-  const now = Date.now(), all = Object.values(W), out = {};
-  const weeks = Array.from({length:8}, (_,i) => musclesOf(all.filter(w => w.start < now - i*7*864e5 && w.start >= now - (i+1)*7*864e5)));
-  GRPS.forEach(g => { const need = BIGM[g] ? 10 : 6, n = weeks.filter(c => (c[g]||0) >= need).length; out[g] = {n, r:n === 0 ? 0 : n <= 2 ? 1 : n <= 4 ? 2 : n <= 6 ? 3 : n === 7 ? 4 : 5}; });
-  return out;
-}
-function ranksCard(){
-  const R = muscleRanks(), gs = GRPS.filter(g => g !== "Adutores"), rs = gs.map(g => R[g].r).sort((a,b) => a-b), mid = rs[Math.floor(rs.length/2)];
-  const P = palette(), lightUI = P.sil[0] + P.sil[1] + P.sil[2] > 450, LT = {1:"#6b737d", 3:"#8592a5", 5:"#22a594"}, tone = r => lightUI && LT[r] || RANKS[r][1];
-  const colors = {}; gs.forEach(g => { const c = tone(R[g].r); if(c) colors[g] = c; });
-  const top = RANKS[mid], any = rs.some(r => r > 0);
-  const row = gs.slice().sort((a,b) => R[b].r - R[a].r || R[b].n - R[a].n).map(g => { const k = RANKS[R[g].r]; return `<div class="rk r${R[g].r}"><i style="${k[1] ? `background:${tone(R[g].r)}` : ""}"></i><span>${esc(g)}</span><b>${R[g].r ? k[0] : "–"}</b></div>`; }).join("");
-  return `<section class="card ranks"><div class="rkhead"><span class="sub">Muscle ranks</span><b class="rkbig" style="${top[1] ? `color:${tone(mid)}` : ""}">${any ? top[0] : "Unranked"}</b><p class="sub">${any ? "Your overall rank. Each muscle ranks up for every week, out of the last 8, that it got enough sets to grow." : "Give a muscle enough sets in a week and it starts ranking up. 8 weeks in a row makes it Platinum."}</p></div>
-    <div class="rkmap">${bodySVG({}, {colors, aria:"Muscle ranks body map", labels:false})}</div>
-    <div class="rkgrid">${row}</div>
-    <p class="sub rknote">Enough means 10+ sets a week for big muscles and 6+ for small ones.</p></section>`;
-}
-
 function levelCard(){
   const x = xpData(), recs = allRecordsCount();
   return `<button class="card lvlcard" data-a="push" data-k="records"><div class="row" style="flex-wrap:nowrap;gap:14px"><div class="lvlb"><span>Nível</span><b>${x.lvl}</b></div><div class="grow"><b style="font-size:1.1rem">${esc(x.name)}</b><div class="sub">${fmt0(x.xp)} XP · faltam ${fmt0(x.need - x.into)} para o nível ${x.lvl+1}</div><i class="mb" style="margin-top:8px"><i style="width:${Math.round(x.into/x.need*100)}%;background:linear-gradient(90deg,#ffd60a,#ff9f0a)"></i></i></div></div><div class="row" style="margin-top:12px;gap:8px">${ico("crown")}<span class="sub grow"><b style="color:var(--ink)">${recs}</b> recordes pessoais</span><span class="sub">Sala de troféus</span>${ico("chev")}</div></button>`;
@@ -2528,7 +2508,7 @@ Object.assign(ACT, {
   try{ loadLocal(); loadFood(); }catch(e){ console.error(e); S = blankState(); W = {}; F = {}; }
   ui.chat = lsGet("carga.chat", []) || []; ui.xview = lsGet("carga.xview", "grid");
   if(!window.claude || typeof window.claude.use !== "function") R.sample = null;
-  try{ await loadLib(); }catch(e){ $("app").innerHTML = `<div class="boot"><div><b>CARGA</b>Não consegui carregar a biblioteca. Recarregue a página.</div></div>`; return; }
+  try{ await loadLib(); }catch(e){ $("app").innerHTML = `<div class="boot"><div><b>E-Fit</b>Não consegui carregar a biblioteca. Recarregue a página.</div></div>`; return; }
   upgrade(false); fixProg(); autoUnit();
   if(S.active) ui.open = true;
   render();

@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Carga">
+<meta name="apple-mobile-web-app-title" content="E-Fit">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<title>Carga</title>
-<meta name="claude:search" content="Carga é um app pessoal de treino de musculação no visual do Lyfta, com fundo preto e barra de navegação flutuante. Tem diário de dieta com análise de foto do prato, centenas de exercícios ilustrados, filtros por músculo e equipamento, dezenas de programas prontos em carrosséis, semana de treino planejada, registro de séries com sugestão de carga, recuperação muscular, divisão muscular em radar, medidas corporais e um coach com IA para conversar sobre os treinos.">
+<title>E-Fit</title>
+<meta name="claude:search" content="E-Fit é um app pessoal de treino de musculação no visual do Lyfta, com fundo preto e barra de navegação flutuante. Tem diário de dieta com análise de foto do prato, centenas de exercícios ilustrados, filtros por músculo e equipamento, dezenas de programas prontos em carrosséis, semana de treino planejada, registro de séries com sugestão de carga, recuperação muscular, divisão muscular em radar, medidas corporais e um coach com IA para conversar sobre os treinos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -139,7 +139,7 @@ i.lg{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5p
 .conf{font-size:.64rem;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--s2);color:var(--mut)}
 .conf.alt{background:color-mix(in srgb,var(--good) 25%,transparent);color:var(--good)}.conf.bai{background:color-mix(in srgb,var(--red) 22%,transparent);color:var(--red)}
 </style>
-<div id="app" class="wrap"><div class="boot"><div><b>CARGA</b>Carregando a biblioteca de exercícios<i></i></div></div></div>
+<div id="app" class="wrap"><div class="boot"><div><b>E-Fit</b>Loading the exercise library<i></i></div></div></div>
 
 <style>
 nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:15;max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--s1) 88%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:999px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
@@ -247,7 +247,7 @@ nav.tabs button.on{background:var(--s3)}
 .cal span{font-size:.7rem;color:var(--mut);font-weight:600;padding-bottom:4px}
 .cal b{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.86rem;font-weight:500}
 .cal b.on{background:var(--acc);color:#fff}.cal b.td{outline:1.5px solid var(--ink)}.cal b.x{visibility:hidden}
-.body{width:100%;max-width:430px;display:block;margin:0 auto}
+.body{width:100%;max-width:430px;display:block;margin:0 auto}.body3d{max-width:360px}
 .feed{background:var(--s1);border-radius:18px;padding:14px;margin:0 0 12px;display:block;width:100%;border:0;text-align:left;color:var(--ink)}
 .feed .st{display:flex;gap:22px;margin:10px 0}
 .feed .st div{font-size:.72rem;color:var(--mut)}.feed .st b{display:block;font-size:.98rem;color:var(--ink)}
@@ -538,15 +538,6 @@ img{-webkit-user-drag:none}
 .prcard b{display:block;font-size:.92rem}.prcard span{display:block;font-size:.8rem;color:var(--mut)}.prcard small{font-size:.68rem;color:var(--mut)}
 .prcard i{font-style:normal;font-weight:800;font-size:.72rem;background:var(--rc);color:#000;border-radius:999px;padding:4px 9px;white-space:nowrap}
 .crown{display:inline-flex;align-items:center;gap:3px;color:#ffd60a}.crown .ic{width:15px;height:15px}
-.ranks{padding:18px 18px 14px;background:radial-gradient(260px 200px at 50% 38%,color-mix(in srgb,#ff9a1a 10%,transparent),transparent 72%),var(--s1)}
-.rkhead{margin-bottom:2px}.rkhead .sub{font-size:.84rem;margin:0;line-height:1.4;max-width:34ch}.rkhead p.sub{margin-top:6px}
-.rkbig{display:block;font-family:var(--d);font-stretch:112%;font-weight:900;font-size:2.6rem;margin-top:2px;line-height:1;letter-spacing:-.02em;color:var(--mut)}
-.rkmap{margin:6px 0 4px}.rkmap .body{max-width:250px}
-.rkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
-.rk{display:flex;align-items:center;gap:8px;min-height:30px;font-size:.86rem;border-bottom:1px solid var(--line)}.rk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rk i{width:10px;height:10px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1.5px var(--mut);transform:rotate(45deg)}.rk:not(.r0) i{box-shadow:none}
-.rk b{font-size:.76rem;font-weight:700;flex:none}.rk.r0 b{color:var(--mut);font-weight:500}
-.rknote{font-size:.74rem;margin:10px 0 0}
 .lvlcard{display:block;width:100%;border:0;text-align:left;color:var(--ink);background:radial-gradient(300px 160px at 100% 0%,color-mix(in srgb,#ffd60a 18%,transparent),transparent 70%),var(--s1)!important;margin-bottom:14px}
 .lvlcard .ic{color:#ffd60a}
 .lvlb{width:62px;height:62px;border-radius:18px;flex:none;display:grid;place-items:center;align-content:center;background:linear-gradient(135deg,#ffd60a,#ff9f0a);color:#3a2200;box-shadow:0 10px 24px -10px #ff9f0a}
@@ -592,10 +583,12 @@ img{-webkit-user-drag:none}
 </style>
 <script src="programs.js"></script>
 <script src="programs2.js"></script>
+<script src="programs3.js"></script>
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 <script src="ai.js"></script>
 <script src="i18n.js"></script>
+<script src="body3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

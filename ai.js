@@ -63,7 +63,7 @@
         let text;
         if(p === "gemini") text = await gemini(keys.gemini, ms, imgs, opts.signal);
         else if(p === "groq") text = await chat("https://api.groq.com/openai/v1", keys.groq, await groqPick(keys.groq, imgs.length > 0, opts.signal), ms, imgs, opts.signal);
-        else text = await chat("https://openrouter.ai/api/v1", keys.openrouter, "openrouter/free", ms, imgs, opts.signal, {"HTTP-Referer":location.origin, "X-Title":"Carga"});
+        else text = await chat("https://openrouter.ai/api/v1", keys.openrouter, "openrouter/free", ms, imgs, opts.signal, {"HTTP-Referer":location.origin, "X-Title":"E-Fit"});
         if(!text) throw Object.assign(new Error("empty"), {code:"empty"});
         lastUsed = p;
         if(opts.onText) opts.onText({text, delta:text});

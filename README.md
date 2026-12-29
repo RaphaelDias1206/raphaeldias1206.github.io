@@ -1,4 +1,4 @@
-# Carga
+# E-Fit
 
 Personal gym and diet tracker: weekly plan, set logging with weight suggestions, records, recovery, diet diary with plate photo analysis, 1,420 illustrated exercises and 77 programs. Portuguese and English.
 

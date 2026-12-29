@@ -1,8 +1,8 @@
 {
-  "name": "Carga",
-  "short_name": "Carga",
-  "description": "Treino, dieta e progresso no seu celular.",
-  "lang": "pt-BR",
+  "name": "E-Fit",
+  "short_name": "E-Fit",
+  "description": "Workouts, diet and progress on your phone.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
