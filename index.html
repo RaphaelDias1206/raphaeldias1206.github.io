@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VantaSet">
+  <meta name="description" content="VantaSet — personal training, progress and nutrition tracker.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>VantaSet</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" id="topbar"></header>
+    <main id="view" class="view" aria-live="polite"></main>
+    <button id="quick-start" class="quick-start" type="button"><span class="fab-play">▶</span><b>Começar treino</b></button>
+    <nav class="tabbar" id="tabbar" aria-label="Navegação principal">
+      <button class="tab active" data-tab="home"><span class="tab-icon" data-icon="home"></span><small data-label="home">Início</small></button>
+      <button class="tab" data-tab="explore"><span class="tab-icon" data-icon="search"></span><small data-label="explore">Explorar</small></button>
+      <button class="tab" data-tab="workout"><span class="tab-icon" data-icon="addcircle"></span><small data-label="workout">Treino</small></button>
+      <button class="tab" data-tab="diet"><span class="tab-icon" data-icon="book"></span><small data-label="diet">Dieta</small></button>
+      <button class="tab" data-tab="you"><span class="tab-icon" data-icon="user"></span><small data-label="you">Você</small></button>
+    </nav>
+  </div>
+  <div id="sheet-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="restore-file" accept="application/json,.json" hidden>
+  <input type="file" id="exercise-photo-file" accept="image/*" capture="environment" hidden>
+  <script src="app.js" defer></script>
+</body>
+</html>
