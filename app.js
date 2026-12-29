@@ -783,7 +783,7 @@ function pageRoutine(top){
 function alternatives(id){
   const e = EX(id); if(!LIB[id]) return [];
   const H = hist();
-  let L = LIBL.filter(x => x.i !== id && x.c === LIB[id].c && !S.off.includes(x.k) && !(S.settings.noLying && x.ly));
+  let L = LIBL.filter(x => !x.h && x.i !== id && x.c === LIB[id].c && !S.off.includes(x.k) && !(S.settings.noLying && x.ly));
   const same = L.filter(x => e.v && x.v === e.v), sim = L.filter(x => x.p[0] && x.p[0] === e.p[0] && x.f === e.f && !(e.v && x.v === e.v));
   const sc = x => ((H[x.i]||[]).length*10) + (["maquina","cabo","halter","barra","smith","ez"].includes(x.k) ? 3 : 0) + (x.d === "a" ? -2 : 0);
   return same.sort((a,b) => sc(b)-sc(a)).concat(sim.sort((a,b) => sc(b)-sc(a))).slice(0, 10).map(x => x.i);
@@ -903,7 +903,7 @@ function coachTools(){
     {name:"get_nutrition", description:"Returns what the user ate per day (items with grams, kcal and macros) and the goals, for the last N days (max 14).", inputSchema:{type:"object", properties:{days:{type:"number"}}},
       execute(inp){ const n = Math.max(1, Math.min(14, Number(inp.days)||7)), out = []; for(let i = n-1; i >= 0; i--){ const k = dkey(new Date(Date.now()-i*864e5)), dd = F[k]; if(!dd || !dd.items.length) continue; const t = tot(dd.items); out.push({date:k, kcal:Math.round(t.kcal), protein:Math.round(t.p), carbs:Math.round(t.c), fat:Math.round(t.f), water_ml:dd.water||0, items:dd.items.map(x => ({meal:mealName(x.m, dd), name:x.n, grams:x.g||null, kcal:Math.round(x.kcal), protein:Math.round(x.p)}))}); } return {goals:S.nutri ? {kcal:S.nutri.kcal, protein:S.nutri.p, carbs:S.nutri.c, fat:S.nutri.f, water_ml:S.nutri.water} : null, days:out}; }},
     {name:"search_exercises", description:"Searches the app's exercise library. Returns up to 15 with id, name, muscle group and equipment. Use before creating a routine.", inputSchema:{type:"object", properties:{query:{type:"string", description:"search term in English, e.g. 'row', 'lat pulldown'"}, muscle:{type:"string", description:"optional, one of these internal values: Peito (chest), Costas (back), Ombros (shoulders), Bíceps, Tríceps, Quadríceps, Posterior (hamstrings), Glúteos (glutes), Panturrilha (calves), Abdômen (abs)"}}, required:["query"]},
-      execute(inp){ const terms = norm(String(inp.query||"")).split(" ").filter(Boolean), m = inp.muscle ? String(inp.muscle) : ""; return LIBL.filter(x => x.c === "strength" && terms.every(t => x.nn.includes(t)) && (!m || x.g === m) && !(S.settings.noLying && x.ly)).slice(0,15).map(x => ({id:x.i, name:x.e || x.n, group:x.g, equipment:EQL[x.k]})); }},
+      execute(inp){ const terms = norm(String(inp.query||"")).split(" ").filter(Boolean), m = inp.muscle ? String(inp.muscle) : ""; return LIBL.filter(x => !x.h && x.c === "strength" && terms.every(t => x.nn.includes(t)) && (!m || x.g === m) && !(S.settings.noLying && x.ly)).slice(0,15).map(x => ({id:x.i, name:x.e || x.n, group:x.g, equipment:EQL[x.k]})); }},
     {name:"create_routine", description:"Creates a new routine in the user's My workouts. Changes or deletes nothing that exists. exercises takes ids returned by search_exercises.", inputSchema:{type:"object", properties:{name:{type:"string"}, focus:{type:"string"}, exercises:{type:"array", items:{type:"object", properties:{id:{type:"string"}, sets:{type:"number"}, reps:{type:"string"}, rest:{type:"number"}}, required:["id"]}}}, required:["name","exercises"]},
       execute(inp){ const items = (Array.isArray(inp.exercises) ? inp.exercises : []).map(x => ({ex:subLying(String(x.id)), n:Math.max(1, Math.min(10, Number(x.sets)||3)), reps:String(x.reps||"8-12"), rest:Math.max(30, Math.min(300, Number(x.rest)||90))})).filter(x => LIB[x.ex]); if(!items.length) throw new Error("no valid id; use search_exercises"); const id = "r"+uid(); S.routines.push({id, name:String(inp.name||"Coach workout").slice(0,60), focus:String(inp.focus||"Made by the coach").slice(0,120), items}); saveCore(true); ui.chatAct = (ui.chatAct||[]).concat(`Routine "${S.routines[S.routines.length-1].name}" created with ${items.length} exercises`); return {ok:true, routine_id:id, exercises:items.length}; }}
   ];
@@ -1864,7 +1864,7 @@ function favView(){
 /* ---------- biblioteca ---------- */
 function exFiltered(){
   const f = ui.xf, q = norm(ui.q), H = hist();
-  let L = LIBL.map(x => x.i).concat(Object.keys(S.custom));
+  let L = LIBL.filter(x => !x.h || H[x.i]).map(x => x.i).concat(Object.keys(S.custom));
   const O = id => LIB[id] || EX(id);
   if(q){ const terms = q.split(" "); L = L.filter(id => { const s = LIB[id] ? LIB[id].nn : norm(S.custom[id].name); return terms.every(t => s.includes(t)); }); }
   if(f.g === "Cardio") L = L.filter(id => O(id).c === "cardio");
@@ -1967,7 +1967,7 @@ function strengthCard(id){
 /* ---------- página do exercício ---------- */
 function alternatives(id){
   const e = EX(id), H = hist(); const base = LIB[id] || {c:"strength"};
-  let L = LIBL.filter(x => x.i !== id && x.c === base.c && !S.off.includes(x.k) && !(S.settings.noLying && x.ly));
+  let L = LIBL.filter(x => !x.h && x.i !== id && x.c === base.c && !S.off.includes(x.k) && !(S.settings.noLying && x.ly));
   const same = L.filter(x => e.v && x.v === e.v), sim = L.filter(x => x.p[0] && x.p[0] === (e.p||[])[0] && (!e.f || x.f === e.f) && !(e.v && x.v === e.v));
   const sc = x => ((H[x.i]||[]).length*10) + (["maquina","cabo","halter","barra","smith","ez"].includes(x.k) ? 3 : 0) + (x.d === "a" ? -2 : 0) + (x.src === "f" ? -1 : 0);
   return same.sort((a,b) => sc(b)-sc(a)).concat(sim.sort((a,b) => sc(b)-sc(a))).slice(0, 12).map(x => x.i);
