@@ -21,4 +21,4 @@ In the app: Settings > Free AI. Paste one or more free keys (Google Gemini, Groq
 
 ## Credits
 
-Exercise illustrations and data by RepDB (repdb.co). Photos from Free Exercise DB (public domain). Extra exercise metadata by MoveKit (movekit.com), CC BY 4.0. Foods from the Brazilian Food Composition Table (TACO, NEPA/UNICAMP). Not medical advice.
+Exercise illustrations and data by RepDB (repdb.co). Photos from Free Exercise DB (public domain). 3D exercise animations by OpenReps (github.com/murillowelsi/openreps), CC BY 4.0, male and female figures. Barlow, Barlow Condensed and Plus Jakarta Sans fonts under the SIL Open Font License. Extra exercise metadata by MoveKit (movekit.com), CC BY 4.0. Foods from the Brazilian Food Composition Table (TACO, NEPA/UNICAMP). Not medical advice.

@@ -58,13 +58,15 @@ function loadDet(){ if(!detP) detP = fetch("det.json").then(r => r.json()).then(
 /* exercício normalizado */
 function EX(id){
   const b = LIB[id] || LIB[OLD[id]];
-  if(b) return {id, name:LANG() === "en" ? b.e : b.n, en:b.e, src:b.src, g:b.g, p:b.p, s:b.s, k:b.k, q:b.q, c:b.c, d:b.d, m:b.m, f:b.f, u:b.u, t:b.t, v:b.v, fr:b.fr, ly:b.ly, img:b.sp ? id : null, cue:S.cues[id]||""};
+  if(b) return {id, name:LANG() === "en" ? b.e : b.n, en:b.e, src:b.src, g:b.g, p:b.p, s:b.s, k:b.k, q:b.q, c:b.c, d:b.d, m:b.m, f:b.f, u:b.u, t:b.t, v:b.v, fr:b.o ? 0 : b.fr, ly:b.ly, img:b.sp || b.o ? id : b.vi || null, sim:!b.sp && !b.o && !!b.vi, cue:S.cues[id]||""};
   const c = S.custom[id];
   if(c) return {id, name:c.name, en:"", g:c.g||"Peito", p:[], s:[], k:c.k||"outro", q:"", c:"strength", d:"i", m:"c", f:"", u:0, t:c.t||"w", v:"", fr:c.img && LIB[c.img] ? LIB[c.img].fr : 0, ly:0, img:c.img && LIB[c.img] ? c.img : null, cue:S.cues[id]||c.cue||"", custom:true};
   return {id, name:"Exercício removido", en:"", g:"Peito", p:[], s:[], k:"outro", q:"", c:"strength", d:"i", m:"c", f:"", u:0, t:"w", v:"", fr:0, ly:0, img:null, cue:""};
 }
-function spr(id, f){ const L = LIB[id]; if(!L || !L.sp) return ""; const [a,c,r] = L.sp; return `background-image:url(s/${a}.webp);background-size:800% 600%;background-position:${((c*2+(f||0))/7*100).toFixed(3)}% ${(r/5*100).toFixed(3)}%`; }
-function sprVars(id){ const L = LIB[id]; if(!L || !L.sp) return ""; const [a,c,r] = L.sp; return `background-image:url(s/${a}.webp);background-size:800% 600%;--x0:${(c*2/7*100).toFixed(3)}%;--x1:${((c*2+1)/7*100).toFixed(3)}%;--y:${(r/5*100).toFixed(3)}%;background-position:var(--x0) var(--y)`; }
+const ORSEX = () => (prof().sex === "f" ? "female" : "male");
+const ORHOST = "https://murillowelsi.github.io/openreps/media";
+function spr(id, f){ const L = LIB[id]; if(!L) return ""; if(L.o) return `background-image:url(or/${ORSEX()}/${L.o}.webp);background-size:contain;background-position:center`; if(!L.sp) return ""; const [a,c,r] = L.sp; return `background-image:url(s/${a}.webp);background-size:800% 600%;background-position:${((c*2+(f||0))/7*100).toFixed(3)}% ${(r/5*100).toFixed(3)}%`; }
+function sprVars(id){ const L = LIB[id]; if(!L) return ""; if(L.o){ const g = ORSEX(); return `background-image:url(${ORHOST}/${g}/small/${L.o}.webp),url(or/${g}/${L.o}.webp);background-size:contain,contain;background-position:center,center;--x0:center;--x1:center;--y:center`; } if(!L.sp) return ""; const [a,c,r] = L.sp; return `background-image:url(s/${a}.webp);background-size:800% 600%;--x0:${(c*2/7*100).toFixed(3)}%;--x1:${((c*2+1)/7*100).toFixed(3)}%;--y:${(r/5*100).toFixed(3)}%;background-position:var(--x0) var(--y)`; }
 const art = ids => ids.filter(Boolean).slice(0,3).map(id => `<i class="ai spr" style="${spr(id,0)}"></i>`).join("");
 function photoSrc(id){ const p = S.photos[id]; if(!p) return null; return p.a ? "/_blob/"+p.a : (p.d || null); }
 function thumb(id, cls, tag, attrs){
@@ -442,6 +444,7 @@ function progWeek(){ const p = prog(); if(!p || !S.prog.start) return null; retu
 const doneDays = () => { const o = {}; Object.values(W).forEach(w => { const k = dkey(new Date(w.start)); (o[k] = o[k] || []).push(w); }); return o; };
 
 function render(){
+  applyLook();
   syncMyProgs();
   { const want = LANG() === "en" ? "en" : "pt-BR"; if(document.documentElement.lang !== want){ applyLangArrays(); setTimeout(trStart, 0); } }
   if(S.prog && !S.prog.start) fixProg();
@@ -830,6 +833,8 @@ function pageRecovery(){
   return pbar("Recuperação muscular") + `<div class="wrap"><div class="row" style="flex-wrap:nowrap;gap:16px;margin:6px 0 10px"><div class="ring" style="--p:${rec._avg};margin:0;width:104px;height:104px"><div style="width:90px;height:90px;background:var(--bg)"><b>${rec._avg}<small>%</small></b><span>Recuperado</span></div></div><div><b style="font-size:1.1rem">Recuperação geral</b><p class="sub" style="margin:4px 0 0">Média de todos os grupos, estimada pelas séries dos últimos dias. Cada série cansa o músculo, que volta ao normal em cerca de 72 horas.</p></div></div>
     ${Object.keys(G).map(k => `<div class="sec"><h2>${k}</h2></div>${G[k].map(g => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap"><img src="${mimg(g)}" alt="" style="width:52px;height:52px;object-fit:contain"><div class="grow"><b>${g}</b><div class="sub">${ago(rec._last[g])}</div></div><span class="pct ${pctCls(rec[g])}">${rec[g]}%</span></div>`).join("")}`).join("")}</div>`;
 }
+const LOOKS = [["classic","Classic","Floating bar, glow, rounded","linear-gradient(135deg,#ff9a1a,#ff3d6e)"],["arena","Arena","Sporty, condensed type, docked bar","linear-gradient(135deg,#f97316 50%,#22c55e 50%)"],["mono","Mono","Black, hairlines, big numbers","linear-gradient(135deg,#000 50%,#fff 50%)"],["soft","Soft","Light, round cards, gentle depth","linear-gradient(135deg,#eef0f5 50%,#ff5a3c 50%)"]];
+function applyLook(){ const v = (S.settings && S.settings.look) || "classic"; if(document.documentElement.dataset.look !== v){ document.documentElement.dataset.look = v; PAL = null; } }
 function pageSettings(){
   const st = S.settings, unit = st.unit;
   const seg = (a, opts, v) => `<div class="seg" style="min-width:170px;background:var(--s2)">${opts.map(([val,l]) => `<button class="${String(v)===String(val)?"on":""}" data-a="${a}" data-v="${val}">${l}</button>`).join("")}</div>`;
@@ -837,6 +842,8 @@ function pageSettings(){
   const eq = Object.keys(EQL).filter(k => !["corpo","outro","elastico"].includes(k)).map(k => `<button class="chip ${S.off.includes(k)?"":"on"}" data-a="eqOff" data-v="${k}" aria-pressed="${!S.off.includes(k)}">${EQL[k]}</button>`).join("");
   return pbar("Ajustes") + `<div class="wrap">
     <button class="profline" data-a="profSheet" style="margin-top:6px"><span class="av">${initial()}</span><span class="grow"><b>${esc(S.name || "Seu perfil")}</b><span class="sub">${esc(profTxt() || "Idade, altura e peso")}</span></span>${ico("chev")}</button>
+    <div class="sec"><h2>Design</h2></div><p class="sub" style="margin:-4px 0 10px;font-size:.84rem">Four versions of the app. Switch freely, nothing else changes.</p>
+    <div class="looks">${LOOKS.map(([k, n, d, c]) => `<button class="lookb ${(st.look||"classic")===k?"on":""}" data-a="lookSet" data-v="${k}" aria-pressed="${(st.look||"classic")===k}"><i style="background:${c}"></i><b>${n}</b><span>${d}</span></button>`).join("")}</div>
     <div class="sec"><h2>Treino</h2></div>
     ${line("Unidade", seg("unitMode", [["auto","Auto"],["lb","lb"],["kg","kg"]], S.settings.unitAuto === false ? unit : "auto"))}
     <p class="sub" style="font-size:.78rem;margin:6px 0 0">${S.settings.unitAuto === false ? "Unidade fixa." : `Automático pelo seu local (${esc(localInfo().tz || "fuso do aparelho")}): ${unit}. Os valores sempre mostram a conversão embaixo.`}</p>
@@ -861,7 +868,7 @@ function pageSettings(){
     <button class="setl" data-a="import">${ico("up")}<span class="grow">Restaurar backup</span>${ico("chev")}</button>
     <button class="setl" data-a="newEx">${ico("plus")}<span class="grow">Criar exercício</span>${ico("chev")}</button>
     <button class="setl" data-a="resetR" style="color:var(--red)">${ico("swap")}<span class="grow">${ui.confirm==="resetR"?"Toque de novo para restaurar":"Restaurar seu plano do ARC"}</span></button>
-    <p class="sub" style="font-size:.78rem;margin-top:20px">Exercise illustrations and data by <a href="https://repdb.co" rel="nofollow" target="_blank" style="color:inherit">RepDB (repdb.co)</a>. Photos from Free Exercise DB (public domain). Extra exercise metadata by <a href="https://movekit.com" target="_blank" style="color:inherit">MoveKit</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:inherit">CC BY 4.0</a>. Foods from the Brazilian Food Composition Table (TACO), NEPA/UNICAMP. Programs inspired by well-known methods, with no affiliation. Not medical advice.</p></div>`;
+    <p class="sub" style="font-size:.78rem;margin-top:20px">Exercise illustrations and data by <a href="https://repdb.co" rel="nofollow" target="_blank" style="color:inherit">RepDB (repdb.co)</a>. Photos from Free Exercise DB (public domain). 3D exercise animations by <a href="https://github.com/murillowelsi/openreps" target="_blank" style="color:inherit">OpenReps</a> (CC BY 4.0), male and female figures. Extra exercise metadata by <a href="https://movekit.com" target="_blank" style="color:inherit">MoveKit</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:inherit">CC BY 4.0</a>. Foods from the Brazilian Food Composition Table (TACO), NEPA/UNICAMP. Programs inspired by well-known methods, with no affiliation. Not medical advice.</p></div>`;
 }
 
 /* ===================== coach com IA ===================== */
@@ -1985,7 +1992,7 @@ function pageExercise(top){
   const tabs = [["sobre","Sobre"],["hist","Histórico"],["prog","Progresso"]].map(([k,l]) => `<button class="${t===k?"on":""}" data-a="xtab" data-v="${k}">${l}</button>`).join("");
   let body = "";
   if(t === "sobre"){
-    const hero = e.img ? `<div class="hero2x spr ${e.fr===2 && !ui.heroPause ? "anim" : ""}" role="img" aria-label="Ilustração de ${esc(e.name)}" style="${sprVars(e.img)}">${e.fr===2 ? `<button class="hpause" data-a="heroPause" aria-label="${ui.heroPause?"Animar":"Pausar"}">${ico(ui.heroPause?"play":"pause")}</button>` : ""}</div>` : ph ? `<div class="hero2x" style="background:#fff url('${esc(ph)}') center/cover"></div>` : "";
+    const hero = e.img ? `<div class="hero2x spr ${e.fr===2 && !ui.heroPause ? "anim" : ""}" role="img" aria-label="Ilustração de ${esc(e.name)}" style="${sprVars(e.img)}">${e.fr===2 ? `<button class="hpause" data-a="heroPause" aria-label="${ui.heroPause?"Animar":"Pausar"}">${ico(ui.heroPause?"play":"pause")}</button>` : ""}${e.sim ? `<span class="simtag">Similar exercise shown</span>` : ""}</div>` : ph ? `<div class="hero2x" style="background:#fff url('${esc(ph)}') center/cover"></div>` : "";
     const english = det && !tr && LIB[id] && LANG() !== "en";
     if(english) setTimeout(() => autoExTr(id), 0);
     const acts = `<div class="xacts"><button class="chip ${fav?"on":""}" data-a="fav" data-v="${esc(id)}">${ico(fav?"bmf":"bm")} Favoritos</button><a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent((e.en||e.name)+" exercise form")}" target="_blank" rel="noopener">${ico("yt")} YouTube</a><button class="chip" data-a="xshare" data-v="${esc(id)}">${ico("share")} Compartilhar</button><button class="chip" data-a="howlog" data-v="${esc(id)}">${ico("info")} Como registrar</button>${english ? `<button class="chip" data-a="xtr" data-v="${esc(id)}">${ico("globe")} Traduzir</button>` : ""}<button class="chip" data-a="folderAdd" data-v="${esc(id)}">${ico("folder")} Pasta</button></div>`;
@@ -2500,6 +2507,7 @@ async function trLoadRemote(){ try{ const d = await withTimeout(R.db.doc(base()+
 function setLang(l){ S.settings.lang = l; saveCore(true); applyLangArrays(); lastView = ""; render(); trStart(); }
 Object.assign(ACT, {
   lang(b){ setLang(b.dataset.v); toast(b.dataset.v === "en" ? "Language: English" : "Idioma: Português"); },
+  lookSet(b){ S.settings.look = b.dataset.v; saveCore(true); applyLook(); render(); },
   unitMode(b){ const v = b.dataset.v; if(v === "auto"){ S.settings.unitAuto = true; autoUnit(); } else { S.settings.unitAuto = false; S.settings.unit = v; } saveCore(true); render(); }
 });
 

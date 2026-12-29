@@ -1,0 +1,169 @@
+/* E-Fit design versions. Classic is the base stylesheet; each look below overrides tokens and a few components.
+   Exercise images are untouched by every look. */
+
+/* self-hosted fonts (SIL OFL 1.1) for the Arena and Soft looks */
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2")}
+
+/* ---------- shared: safe areas and larger screens ---------- */
+.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+nav.tabs{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
+nav.tabs button{min-height:48px}
+@media (min-width:700px){
+  .wrap{max-width:720px}
+  #pan{border-radius:24px;margin-bottom:max(16px,env(safe-area-inset-bottom));max-height:86vh}
+  #sheet{align-items:center}
+}
+@media (min-width:1100px){
+  body{padding-left:104px}
+  nav.tabs{left:max(16px,env(safe-area-inset-left));right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:76px;max-width:none;margin:0;flex-direction:column;display:flex;gap:6px;padding:8px;border-radius:28px}
+  nav.tabs button{width:100%;padding:10px 0}
+  .wrap{max-width:760px;padding-bottom:48px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---------- Arena: sports, condensed type, docked bar, orange and green ---------- */
+html[data-look=arena]{--bg:light-dark(#f3f4f6,#14171c);--s1:light-dark(#fff,#1f242b);--s2:light-dark(#e8eaee,#2a3039);--s3:light-dark(#d6d9df,#363d48);--line:light-dark(#e1e4e9,#2a3039);--ink:light-dark(#0f172a,#f8fafc);--mut:light-dark(#5b6472,#a3acb9);--acc:#f97316;--good:light-dark(#15803d,#22c55e);--btn:#f97316;--btn-ink:#111827;--d:"Barlow Condensed","Archivo",sans-serif;--b:"Barlow","Inter",system-ui,sans-serif;--mus:light-dark(#d5d9df,#2f353e);--sil:light-dark(#eceef1,#1a1e24)}
+html[data-look=arena][data-theme=light]{--bg:#f3f4f6;--s1:#fff;--s2:#e8eaee;--s3:#d6d9df;--line:#e1e4e9;--ink:#0f172a;--mut:#5b6472}
+html[data-look=arena][data-theme=dark]{--bg:#14171c;--s1:#1f242b;--s2:#2a3039;--s3:#363d48;--line:#2a3039;--ink:#f8fafc;--mut:#a3acb9}
+html[data-look=arena] body{background:var(--bg);font-size:16px}
+html[data-look=arena] h1,html[data-look=arena] h2,html[data-look=arena] .sec h2,html[data-look=arena] .big,html[data-look=arena] .tdee .big{font-family:var(--d);font-weight:700;letter-spacing:.01em}
+html[data-look=arena] h1{font-size:1.9rem}
+html[data-look=arena] .sec h2{font-size:1.45rem}
+html[data-look=arena] .big{font-size:2.3rem;font-variant-numeric:tabular-nums}
+html[data-look=arena] .card{border-radius:10px;border:1px solid var(--line)}
+html[data-look=arena] .hero2{border-radius:12px}
+html[data-look=arena] .hero2 b{font-family:var(--d);font-stretch:normal;font-weight:800;font-size:2.7rem}
+html[data-look=arena] .btn{border-radius:10px}
+html[data-look=arena] .btn.w{background:#f97316;color:#111827}
+html[data-look=arena] .seg{border-radius:10px}
+html[data-look=arena] .seg button{border-radius:8px}
+html[data-look=arena] .seg button.on{background:#f97316;color:#111827}
+html[data-look=arena] .chip{border-radius:8px}
+html[data-look=arena] .qa button{border-radius:10px;border:1px solid var(--line)}
+html[data-look=arena] .qa span{border-radius:10px}
+html[data-look=arena] nav.tabs{left:0;right:0;bottom:0;max-width:none;border-radius:0;border:0;border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left));background:color-mix(in srgb,var(--s1) 94%,transparent);box-shadow:none}
+html[data-look=arena] nav.tabs button{border-radius:0;position:relative;color:var(--mut);font-family:var(--d);font-size:.8rem;font-weight:600;letter-spacing:.02em}
+html[data-look=arena] nav.tabs button.on{background:none;box-shadow:none;color:#f97316}
+html[data-look=arena] nav.tabs button.on::before{content:"";position:absolute;top:-7px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:#f97316}
+@media (min-width:1100px){
+  html[data-look=arena] nav.tabs{top:0;bottom:0;transform:none;width:88px;left:0;border-top:0;border-right:1px solid var(--line);padding:max(16px,env(safe-area-inset-top)) 6px 16px;justify-content:center}
+  html[data-look=arena] nav.tabs button.on::before{top:12%;bottom:12%;left:-6px;right:auto;width:3px;height:auto;border-radius:0 3px 3px 0}
+}
+
+/* ---------- Mono: OLED black, hairlines instead of cards, big light numbers ---------- */
+html[data-look=mono]{--bg:light-dark(#fff,#000);--s1:light-dark(#fff,#000);--s2:light-dark(#f2f2f4,#141416);--s3:light-dark(#e4e4e8,#26262a);--line:light-dark(#e6e6ea,#1f1f22);--ink:light-dark(#0a0a0a,#fff);--mut:light-dark(#6b6b72,#8a8a90);--btn:light-dark(#0a0a0a,#fff);--btn-ink:light-dark(#fff,#000);--b:-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;--d:-apple-system,"SF Pro Display","Inter",system-ui,sans-serif}
+html[data-look=mono][data-theme=light]{--bg:#fff;--s1:#fff;--s2:#f2f2f4;--s3:#e4e4e8;--line:#e6e6ea;--ink:#0a0a0a;--mut:#6b6b72;--btn:#0a0a0a;--btn-ink:#fff}
+html[data-look=mono][data-theme=dark]{--bg:#000;--s1:#000;--s2:#141416;--s3:#26262a;--line:#1f1f22;--ink:#fff;--mut:#8a8a90;--btn:#fff;--btn-ink:#000}
+html[data-look=mono] body{background:var(--bg)}
+html[data-look=mono] .card{border-radius:0;padding:18px 0;margin:0;border-bottom:1px solid var(--line);background:none}
+html[data-look=mono] .card.lvlcard,html[data-look=mono] .card.tdee{padding:18px 0}
+html[data-look=mono] .big{font-weight:300;font-size:2.6rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html[data-look=mono] h1{font-size:2rem;font-weight:700;letter-spacing:-.02em}
+html[data-look=mono] .sec h2{font-size:1.25rem;font-weight:700;letter-spacing:-.01em}
+html[data-look=mono] .hero2{border-radius:20px}
+html[data-look=mono] .hero2 b{font-family:var(--d);font-stretch:normal;text-transform:none;font-weight:700;font-size:2.4rem;letter-spacing:-.03em}
+html[data-look=mono] .qa{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0}
+html[data-look=mono] .qa button{background:none;border-radius:12px}
+html[data-look=mono] .qa span{background:none;box-shadow:inset 0 0 0 1px var(--s3)}
+html[data-look=mono] .chip{border-color:var(--s3)}
+html[data-look=mono] .seg{background:var(--s2)}
+html[data-look=mono] .seg button.on{background:var(--ink);color:var(--bg)}
+html[data-look=mono] nav.tabs{left:0;right:0;bottom:0;max-width:none;border-radius:0;border:0;border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 82%,transparent);box-shadow:none}
+html[data-look=mono] nav.tabs button{color:var(--mut);font-size:.68rem;border-radius:0}
+html[data-look=mono] nav.tabs button.on{background:none;box-shadow:none;color:var(--ink)}
+html[data-look=mono] nav.tabs button.on svg{stroke:url(#efg);stroke-width:2.2}
+@media (min-width:1100px){
+  html[data-look=mono] nav.tabs{top:0;bottom:0;transform:none;width:88px;left:0;border-top:0;border-right:1px solid var(--line);padding:max(16px,env(safe-area-inset-top)) 6px 16px;justify-content:center}
+}
+
+/* ---------- Soft: light first, roomy, round, gentle depth ---------- */
+html[data-look=soft]{--bg:light-dark(#eef0f5,#111318);--s1:light-dark(#fff,#1b1e25);--s2:light-dark(#f2f4f8,#242833);--s3:light-dark(#e3e7ef,#2f3441);--line:light-dark(#e6e9f0,#262a34);--ink:light-dark(#141824,#f4f6fb);--mut:light-dark(#646b7b,#9aa1b2);--btn:light-dark(#141824,#f4f6fb);--btn-ink:light-dark(#fff,#141824);--acc:#ff5a3c;--d:"Plus Jakarta Sans","Inter",system-ui,sans-serif;--b:"Plus Jakarta Sans","Inter",system-ui,sans-serif}
+html[data-look=soft][data-theme=light]{--bg:#eef0f5;--s1:#fff;--s2:#f2f4f8;--s3:#e3e7ef;--line:#e6e9f0;--ink:#141824;--mut:#646b7b;--btn:#141824;--btn-ink:#fff}
+html[data-look=soft][data-theme=dark]{--bg:#111318;--s1:#1b1e25;--s2:#242833;--s3:#2f3441;--line:#262a34;--ink:#f4f6fb;--mut:#9aa1b2;--btn:#f4f6fb;--btn-ink:#141824}
+html[data-look=soft] body{background:var(--bg)}
+html[data-look=soft] .card{border-radius:26px;padding:18px;box-shadow:0 1px 2px rgba(20,24,36,.05),0 12px 32px -18px rgba(20,24,36,.28)}
+html[data-look=soft] .hero2{border-radius:30px}
+html[data-look=soft] .hero2 b{font-family:var(--d);font-stretch:normal;text-transform:none;font-weight:800;font-size:2.3rem;letter-spacing:-.03em}
+html[data-look=soft] h1,html[data-look=soft] .sec h2{font-weight:800;letter-spacing:-.02em}
+html[data-look=soft] .big{font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html[data-look=soft] .qa button{border-radius:22px;box-shadow:0 10px 24px -18px rgba(20,24,36,.35)}
+html[data-look=soft] .qa span{border-radius:16px}
+html[data-look=soft] .btn{min-height:48px}
+html[data-look=soft] .seg{background:var(--s3);padding:4px}
+html[data-look=soft] .seg button.on{background:var(--s1);box-shadow:0 4px 12px -6px rgba(20,24,36,.35)}
+html[data-look=soft] nav.tabs{border:0;border-radius:30px;background:color-mix(in srgb,var(--s1) 90%,transparent);box-shadow:0 18px 40px -16px rgba(20,24,36,.4)}
+html[data-look=soft] nav.tabs button{color:var(--mut);border-radius:22px}
+html[data-look=soft] nav.tabs button.on{color:#fff;background:#ff5a3c;box-shadow:0 10px 20px -10px #ff5a3c}
+
+/* ---------- stronger identity per look ---------- */
+/* Arena: orange block hero with dark ink, square tiles, one accent per job (orange acts, green confirms) */
+html[data-look=arena] .hero2{background:#f97316!important;color:#111827;border:0}
+html[data-look=arena] .hero2 .art{opacity:.9}
+html[data-look=arena] .hero2 .ai{mix-blend-mode:multiply;filter:grayscale(1) contrast(1.1)}
+html[data-look=arena] .hero2 b{text-shadow:none;color:#111827}
+html[data-look=arena] .hero2 p{color:#1f2937;opacity:1;font-weight:500}
+html[data-look=arena] .hero2 .tg{background:#111827;color:#fff}
+html[data-look=arena] .hero2 .btn.w{background:#111827;color:#fff}
+html[data-look=arena] .hero2 .btn:not(.w){background:rgba(17,24,39,.14);color:#111827}
+html[data-look=arena] .qa{gap:6px}
+html[data-look=arena] .qa span{border-radius:8px;background:var(--s2)!important;color:#f97316}
+html[data-look=arena] .qa button:nth-child(1) span{color:#22c55e}
+html[data-look=arena] .ring{background:conic-gradient(#f97316 calc(var(--p)*1%),var(--s3) 0)}
+html[data-look=arena] .ring b{font-family:var(--d);font-size:2rem;font-weight:700}
+html[data-look=arena] .card b,html[data-look=arena] .kpis b{font-variant-numeric:tabular-nums}
+html[data-look=arena] .top h1,html[data-look=arena] .top b{font-family:var(--d)}
+
+/* Mono: outlined hero, greyscale art, gradient only on the primary action */
+html[data-look=mono] .hero2{background:var(--bg)!important;color:var(--ink);box-shadow:inset 0 0 0 1px var(--s3)}
+html[data-look=mono] .hero2 .ai{mix-blend-mode:normal;filter:grayscale(1);opacity:.85}
+html[data-look=mono] .hero2 b{text-shadow:none}
+html[data-look=mono] .hero2 .tg{background:var(--s2);color:var(--ink)}
+html[data-look=mono] .hero2 .btn.w,html[data-look=mono] .btn.o{background:linear-gradient(135deg,#ff9a1a,#ff3d6e);color:#fff}
+html[data-look=mono] .hero2 .btn:not(.w){background:var(--s2);color:var(--ink)}
+html[data-look=mono] .qa span{background:none!important;color:var(--ink)}
+html[data-look=mono] .ring{background:conic-gradient(var(--ink) calc(var(--p)*1%),var(--s3) 0)}
+html[data-look=mono] .ring div{width:104px;height:104px;background:var(--bg)}
+html[data-look=mono] .ring b{font-weight:300;font-size:1.9rem}
+
+/* Soft: always light, pastel tiles, coral hero with a soft glow */
+html[data-look=soft]{color-scheme:light;--bg:#eef0f5;--s1:#fff;--s2:#f2f4f8;--s3:#e3e7ef;--line:#e6e9f0;--ink:#141824;--mut:#646b7b;--btn:#141824;--btn-ink:#fff;--mus:#d9dde6;--sil:#eceef3}
+html[data-look=soft] .hero2{background:linear-gradient(140deg,#ff7a59,#ff4f7b)!important;box-shadow:0 22px 40px -22px #ff4f7b}
+html[data-look=soft] .hero2 .ai{mix-blend-mode:luminosity;opacity:.6}
+html[data-look=soft] .hero2 .tg{background:rgba(255,255,255,.22)}
+html[data-look=soft] .qa button{border:0}
+html[data-look=soft] .qa button:nth-child(1) span{background:#dcf7e7!important;color:#15803d}
+html[data-look=soft] .qa button:nth-child(2) span{background:#ffe6dc!important;color:#c2410c}
+html[data-look=soft] .qa button:nth-child(3) span{background:#e1ebff!important;color:#1d4ed8}
+html[data-look=soft] .qa button:nth-child(4) span{background:#f3e3ff!important;color:#7e22ce}
+html[data-look=soft] .ring{background:conic-gradient(#ff5a3c calc(var(--p)*1%),#e3e7ef 0)}
+html[data-look=soft] .ring b{font-weight:800}
+
+/* hero art sits on the card colour in every look */
+html[data-look] .hero2 .ai{background-color:transparent}
+/* Arena workout logging: orange set numbers, condensed numbers, sharp inputs */
+html[data-look=arena] .snum:not(.w):not(.d):not(.f){border-radius:6px;background:color-mix(in srgb,#f97316 22%,var(--s2));color:#f97316;font-family:var(--d);font-weight:700}
+html[data-look=arena] .sets input{border-radius:6px;font-family:var(--d);font-size:1.35rem;font-weight:700}
+html[data-look=arena] .tick{border-radius:6px}
+html[data-look=arena] .sug.up{background:color-mix(in srgb,#f97316 16%,var(--s1));border-left:3px solid #f97316;border-radius:4px}
+/* Mono workout logging: underline inputs, outlined ticks */
+html[data-look=mono] .sets input{background:transparent!important;border-radius:0;box-shadow:inset 0 -1px 0 var(--s3);font-weight:300;font-size:1.3rem}
+html[data-look=mono] .snum:not(.w):not(.d):not(.f){background:none;box-shadow:inset 0 0 0 1px var(--s3)}
+html[data-look=mono] .tick{background:none;box-shadow:inset 0 0 0 1px var(--s3)}
+html[data-look=mono] .sug{background:none;box-shadow:inset 0 0 0 1px var(--s3)}
+/* Soft workout logging: white pill inputs */
+html[data-look=soft] .sets input{background:#f2f4f8!important;border-radius:14px}
+html[data-look=soft] .snum:not(.w):not(.d):not(.f){border-radius:12px;background:#f2f4f8}
+html[data-look=soft] .tick{border-radius:14px;background:#f2f4f8}
+html[data-look=soft] .hero2 .tg{background:rgba(20,24,36,.28);color:#fff}
+html[data-look=soft] .hero2 .btn:not(.w){background:rgba(255,255,255,.92);color:#141824}
