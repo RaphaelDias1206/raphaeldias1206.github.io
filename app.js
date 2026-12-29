@@ -51,14 +51,14 @@ async function loadLib(){
   const r = await fetch("lib.json");
   const j = await r.json();
   LIBL = j.lib; OLD = j.old || {};
-  LIBL.forEach(x => { LIB[x.i] = x; x.nn = norm(x.n+" "+x.e); });
+  LIBL.forEach(x => { LIB[x.i] = x; x.nn = norm(x.n+" "+x.e+" "+(x.al||[]).join(" ")); });
 }
 function loadDet(){ if(!detP) detP = fetch("det.json").then(r => r.json()).then(j => { DET = j; return j; }).catch(() => { detP = null; return null; }); return detP; }
 
 /* exercício normalizado */
 function EX(id){
   const b = LIB[id] || LIB[OLD[id]];
-  if(b) return {id, name:LANG() === "en" ? b.e : b.n, en:b.e, g:b.g, p:b.p, s:b.s, k:b.k, q:b.q, c:b.c, d:b.d, m:b.m, f:b.f, u:b.u, t:b.t, v:b.v, fr:b.fr, ly:b.ly, img:id, cue:S.cues[id]||""};
+  if(b) return {id, name:LANG() === "en" ? b.e : b.n, en:b.e, src:b.src, g:b.g, p:b.p, s:b.s, k:b.k, q:b.q, c:b.c, d:b.d, m:b.m, f:b.f, u:b.u, t:b.t, v:b.v, fr:b.fr, ly:b.ly, img:b.sp ? id : null, cue:S.cues[id]||""};
   const c = S.custom[id];
   if(c) return {id, name:c.name, en:"", g:c.g||"Peito", p:[], s:[], k:c.k||"outro", q:"", c:"strength", d:"i", m:"c", f:"", u:0, t:c.t||"w", v:"", fr:c.img && LIB[c.img] ? LIB[c.img].fr : 0, ly:0, img:c.img && LIB[c.img] ? c.img : null, cue:S.cues[id]||c.cue||"", custom:true};
   return {id, name:"Exercício removido", en:"", g:"Peito", p:[], s:[], k:"outro", q:"", c:"strength", d:"i", m:"c", f:"", u:0, t:"w", v:"", fr:0, ly:0, img:null, cue:""};
@@ -254,11 +254,11 @@ function inc(){ return S.settings.unit === "kg" ? (+S.settings.incKg || 2.5) : (
 /* ===================== sugestão de progressão ===================== */
 function suggest(exId, reps, unit){
   const e = EX(exId), [lo, hi] = range(reps), H = sessions(exId), step = inc();
-  if(String(reps).toUpperCase() === "AMRAP"){ const l = H[0]; return {kind:"hold", w: l ? topW(l, unit) || null : null, r:"", txt: l ? `Máximo de reps. Última vez: ${setsSummary(l, unit)}.` : "Máximo de repetições com boa técnica."}; }
+  if(String(reps).toUpperCase() === "AMRAP"){ const l = H[0]; return {kind:"hold", w: l ? topW(l, unit) || null : null, r:"", txt: l ? `Max reps. Last time: ${setsSummary(l, unit)}.` : "As many reps as you can with good form."}; }
   if(!H.length){
     const sib = Object.keys(hist()).find(id => id !== exId && ((e.v && EX(id).v === e.v) || (e.p[0] && EX(id).p[0] === e.p[0] && EX(id).f === e.f)));
-    let txt = e.t === "t" ? `Primeira vez. Mire em ${lo} a ${hi} segundos.` : `Primeira vez. Escolha uma carga que deixe 2 reps sobrando em ${lo}${hi!==lo?" a "+hi:""} reps.`;
-    if(sib) txt += ` Parecido: ${EX(sib).name}, ${setsSummary(sessions(sib)[0], unit)}.`;
+    let txt = e.t === "t" ? `First time. Aim for ${lo} to ${hi} seconds.` : `First time. Pick a weight that leaves 2 reps in reserve at ${lo}${hi!==lo?" to "+hi:""} reps.`;
+    if(sib) txt += ` Similar: ${EX(sib).name}, ${setsSummary(sessions(sib)[0], unit)}.`;
     return {kind:"new", w:null, r:lo, txt};
   }
   const last = H[0], ws = last.sets, lw = topW(last, unit), sum = setsSummary(last, unit);
@@ -266,16 +266,16 @@ function suggest(exId, reps, unit){
   const allTop = ws.length && ws.every(s => s.r >= hi) && rirOk;
   const lowNow = ws.some(s => s.r < lo), lowPrev = H[1] && H[1].sets.some(s => s.r < lo) && Math.abs(topW(H[1], unit) - lw) < .01;
   const maxR = Math.max(...ws.map(s => s.r));
-  if(e.t === "t"){ if(allTop) return {kind:"up", w:lw||null, r:hi+5, txt:`Bateu ${hi}s em todas. Tente <b>${hi+5}s</b>.`}; return {kind:"hold", w:lw||null, r:Math.min(hi, maxR+5), txt:`Última: ${sum}. Tente ${Math.min(hi, maxR+5)}s.`}; }
-  if(e.t === "as"){ if(allTop){ const nw = Math.max(0, roundTo(lw - step, step)); return {kind:"up", w:nw, r:lo, txt:`Menos ajuda: <b>${fmt(nw)} × ${lo}</b>. Última: ${sum}.`}; } return {kind:"hold", w:lw, r:Math.min(hi, ws[0].r+1), txt:`Mesma ajuda, tente ${Math.min(hi, ws[0].r+1)} reps. Última: ${sum}.`}; }
+  if(e.t === "t"){ if(allTop) return {kind:"up", w:lw||null, r:hi+5, txt:`You hit ${hi}s on every set. Try <b>${hi+5}s</b>.`}; return {kind:"hold", w:lw||null, r:Math.min(hi, maxR+5), txt:`Last: ${sum}. Try ${Math.min(hi, maxR+5)}s.`}; }
+  if(e.t === "as"){ if(allTop){ const nw = Math.max(0, roundTo(lw - step, step)); return {kind:"up", w:nw, r:lo, txt:`Less assistance: <b>${fmt(nw)} × ${lo}</b>. Last: ${sum}.`}; } return {kind:"hold", w:lw, r:Math.min(hi, ws[0].r+1), txt:`Same assistance, try ${Math.min(hi, ws[0].r+1)} reps. Last: ${sum}.`}; }
   if(allTop){
-    if(e.t === "bw" && !lw) return {kind:"up", w:null, r:hi, txt:`Bateu ${hi} em todas. Hora de <b>adicionar carga</b> no cinto ou segurar um halter.`};
+    if(e.t === "bw" && !lw) return {kind:"up", w:null, r:hi, txt:`You hit ${hi} on every set. Time to <b>add weight</b> with a belt or by holding a dumbbell.`};
     const nw = roundTo(lw + step, step);
-    return {kind:"up", w:nw, r:lo, txt:`Subir para <b>${fmt(nw)} × ${lo}</b>. Você fez ${sum} com reps sobrando.`};
+    return {kind:"up", w:nw, r:lo, txt:`Go up to <b>${fmt(nw)} × ${lo}</b>. You did ${sum} with reps to spare.`};
   }
-  if(lowNow && lowPrev && lw){ const nw = roundTo(lw*.9, step); return {kind:"down", w:nw, r:lo, txt:`Duas sessões abaixo de ${lo} reps. Volte para <b>${fmt(nw)}</b> e reconstrua.`}; }
+  if(lowNow && lowPrev && lw){ const nw = roundTo(lw*.9, step); return {kind:"down", w:nw, r:lo, txt:`Two sessions under ${lo} reps. Drop to <b>${fmt(nw)}</b> and build back up.`}; }
   const tr = Math.min(hi, ws[0].r + 1);
-  return {kind:"hold", w:lw || null, r:tr, txt:`Mesma carga, tente <b>${tr} reps</b>. Última: ${sum}.`};
+  return {kind:"hold", w:lw || null, r:tr, txt:`Same weight, try <b>${tr} reps</b>. Last: ${sum}.`};
 }
 
 /* ===================== programas ===================== */
@@ -434,7 +434,7 @@ function recovery(){
   out._avg = Math.round(GRPS.reduce((t,g) => t + out[g], 0)/GRPS.length); out._last = last; return out;
 }
 const pctCls = v => v >= 80 ? "" : v >= 50 ? "mid" : "low";
-function ago(ms){ if(!ms) return "Sem exercícios recentes"; const h = (Date.now()-ms)/36e5; if(h < 24) return "Treinado há "+Math.max(1, Math.round(h))+" h"; const d = Math.round(h/24); return "Treinado há "+d+(d===1?" dia":" dias"); }
+function ago(ms){ if(!ms) return "No recent exercises"; const h = (Date.now()-ms)/36e5; if(h < 24) return "Trained "+Math.max(1, Math.round(h))+" h ago"; const d = Math.round(h/24); return "Trained "+d+(d===1?" day":" days")+" ago"; }
 function durTxt(ms){ const m = Math.round(ms/60000); if(m < 1) return "0s"; const h = Math.floor(m/60); return h ? `${h}h ${m%60}m` : `${m}m`; }
 function estMin(items){ return Math.round(items.reduce((t,x) => t + (x.n||3)*(40 + (x.rest||S.settings.rest)), 0)/60); }
 function prog(){ return S.prog && PROGS.find(p => p.id === S.prog.id); }
@@ -599,7 +599,7 @@ function viewWorkout(){
   if(!r && !done) out += `<div class="card"><b>Dia de descanso</b><p class="sub" style="margin:4px 0 12px">Nada planejado para ${esc(dayLabel(sd.getTime()))}.</p><button class="btn full" data-a="dayPick" data-i="${di}">Planejar um treino neste dia</button></div>`;
   const ww = Object.values(W).filter(w => w.start >= ws.getTime()).length, tgt = S.settings.schedule.filter(Boolean).length || S.settings.target;
   const rec = recovery();
-  out += `<button class="card" data-a="push" data-k="planner" style="display:block;width:100%;border:0;text-align:left;color:var(--ink)"><div class="row" style="justify-content:space-between"><span class="sub">${p ? "Visão da semana "+pw : "Visão da semana"}</span>${ico("chev")}</div><div class="row" style="margin-top:8px;flex-wrap:nowrap"><span class="ringsm" style="--p:${Math.min(100, ww/Math.max(1,tgt)*100)}"><span>${ico("dumb")}</span></span><div><b>Esta semana</b><div class="sub">${ww} / ${tgt} treinos</div></div></div></button>
+  out += `<button class="card" data-a="push" data-k="planner" style="display:block;width:100%;border:0;text-align:left;color:var(--ink)"><div class="row" style="justify-content:space-between"><span class="sub">${p ? "Week view "+pw : "Week view"}</span>${ico("chev")}</div><div class="row" style="margin-top:8px;flex-wrap:nowrap"><span class="ringsm" style="--p:${Math.min(100, ww/Math.max(1,tgt)*100)}"><span>${ico("dumb")}</span></span><div><b>Esta semana</b><div class="sub">${ww} / ${tgt} treinos</div></div></div></button>
     ${p ? `<button class="card" data-a="push" data-k="plan" style="display:block;width:100%;border:0;text-align:left;color:var(--ink)"><div class="row" style="flex-wrap:nowrap;gap:12px"><div style="width:68px;flex:none">${poster(p).replace('<b>','<b style="font-size:.7rem">').replace(/<i>.*?<\/i>/,'')}</div><div class="grow"><span class="sub">Seu plano</span><b style="display:block">${esc(p.name)}</b><div class="sub">Semana ${pw} de 12</div><div class="bars" style="--n:12">${Array.from({length:12}, (_,i) => `<i class="${i < pw-1 ? "on" : ""}"></i>`).join("")}</div></div>${ico("chev")}</div></button>` : ""}
     <div class="row" style="margin-bottom:4px"><button class="btn sm grow" data-a="exlib" data-v="">${ico("search")} Biblioteca de exercícios</button><button class="btn sm grow" data-a="tab" data-v="explore">Programas</button></div>
     <div class="sec"><h2>Seus indicadores</h2></div>
@@ -658,7 +658,7 @@ function viewYou(){
   if(t === "hi") return head + (sortedW().length ? sortedW().slice(0, ui.wlim || 15).map(feedCard).join("") + (sortedW().length > (ui.wlim||15) ? `<button class="btn full" data-a="wmore">Ver mais</button>` : "") : `<p class="empty" style="text-align:center;margin-top:40px">Nenhum treino ainda.<br>Registre um treino para ver aqui.</p>`);
   return head + youOv();
 }
-const PER = {"3M":13,"6M":26,"Ano":52,"Tudo":0};
+const PER = {"3M":13,"6M":26,"1Y":52,"All":0};
 function weekSeries(){
   const unit = S.settings.unit, ws = weekStart().getTime(), all = Object.values(W);
   let n = PER[ui.per || "3M"];
@@ -676,11 +676,11 @@ function youOv(){
   const per = Object.keys(PER).map(k => `<button class="${(ui.per||"3M")===k?"on":""}" data-a="per" data-v="${k}">${k}</button>`).join("");
   const mets = [["dur","Duração","clock"],["vol","Volume","dumb"],["wk","Treinos","bolt"]].map(([k,l,i]) => `<button class="chip ${(ui.met||"dur")===k?"on":""}" data-a="met" data-v="${k}">${ico(i)} ${l}</button>`).join("");
   const since = Date.now() - 7*864e5, wk = Object.values(W).filter(w => w.start >= since);
-  const radarDays = {"3M":91,"6M":182,"Ano":365,"Tudo":36500}[ui.per||"3M"];
+  const radarDays = {"3M":91,"6M":182,"1Y":365,"All":36500}[ui.per||"3M"];
   const all = Object.values(W), first = all.length ? Math.min(...all.map(w => w.start)) : null;
   const H = hist(); let prs = 0; for(const id in H){ let best = 0; H[id].slice().reverse().forEach(s => { const v = bestE1(s, S.settings.unit); if(v > best + .01){ if(best) prs++; best = v; } }); }
   const ctx = {n:all.length, st:streak(), v:all.reduce((t,w) => t + volume(w, S.settings.unit), 0), pr:prs};
-  return levelCard() + `<div class="seg">${per}</div><p class="sub" style="margin:16px 0 0">Esta semana</p><b class="big">${metFmt(cur)}</b>
+  return levelCard() + ranksCard() + `<div class="seg">${per}</div><p class="sub" style="margin:16px 0 0">Esta semana</p><b class="big">${metFmt(cur)}</b>
     <svg class="chart" data-chart="wk" role="img" aria-label="Evolução semanal"></svg><div class="chips" style="margin-top:6px">${mets}</div>
     <div class="hr"></div>
     <div class="row" style="flex-wrap:nowrap"><div class="grow"><h2 style="font-size:1.4rem">Recuperação muscular</h2><p class="sub" style="margin:2px 0 0">Quais músculos estão prontos para treinar</p></div><span class="ringsm" style="--p:${rec._avg}"><span>${rec._avg}%</span></span></div>
@@ -796,7 +796,7 @@ function pageExercise(top){
     body = (det && det[0] ? `<p style="margin:0 0 12px">${esc(det[0])}</p>` : "") +
       `<div class="row">${e.q ? `<span class="chip" style="font-size:.78rem"><img src="eq/${esc(e.q.replace(/_/g,"-"))}.webp" alt="" style="width:20px;height:20px" onerror="this.remove()">${esc(EQL[e.k]||e.q)}</span>` : `<span class="chip" style="font-size:.78rem">${esc(EQL[e.k]||"Outros")}</span>`}<span class="chip" style="font-size:.78rem">${esc(DIFF[e.d]||"")}</span><span class="chip" style="font-size:.78rem">${e.m==="c"?"Composto":"Isolado"}</span>${e.u ? `<span class="chip" style="font-size:.78rem">Unilateral</span>` : ""}</div>` +
       mus(e.p||[], "Músculos principais") + mus(e.s||[], "Músculos secundários") +
-      (det && det[1] && det[1].length ? `<div class="sec"><h2>Como fazer</h2><span class="sub">em inglês</span></div><ol class="steps">${det[1].map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : (LIB[id] && !DET ? `<p class="sub">Carregando instruções…</p>` : "")) +
+      (det && det[1] && det[1].length ? `<div class="sec"><h2>Como fazer</h2></div><ol class="steps">${det[1].map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : (LIB[id] && LIB[id].w ? `<p class="sub">Step-by-step demo video on <a href="${esc(LIB[id].w)}" target="_blank" rel="noopener" style="color:var(--ink)">MoveKit</a>.</p>` : LIB[id] && !DET ? `<p class="sub">Carregando instruções…</p>` : "")) +
       (det && det[2] && det[2].length ? `<div class="sec"><h2>Dicas</h2></div><ul style="margin:0;padding-left:20px">${det[2].map(s => `<li style="margin-bottom:8px">${esc(s)}</li>`).join("")}</ul>` : "") +
       `<div class="sec"><h2>Sua anotação</h2></div><textarea class="inp" data-in="cue" data-v="${esc(id)}" placeholder="Ex. banco na posição 4, máquina perto da janela no ARC" style="min-height:70px">${esc(e.cue)}</textarea>
       <div class="sec"><h2>Foto da máquina</h2></div>${ph ? `<img src="${esc(ph)}" alt="Sua foto" style="width:100%;border-radius:16px;margin-bottom:8px">` : ""}<div class="row"><button class="btn" data-a="photo" data-v="${esc(id)}">${ico("camera")} ${ph ? "Trocar foto" : "Foto da academia"}</button>${ph ? `<button class="btn r" data-a="rmphoto" data-v="${esc(id)}">Remover</button>` : ""}<a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent((e.en||e.name)+" form")}" target="_blank" rel="noopener">Vídeo</a></div>` +
@@ -838,7 +838,6 @@ function pageSettings(){
   return pbar("Ajustes") + `<div class="wrap">
     <button class="profline" data-a="profSheet" style="margin-top:6px"><span class="av">${initial()}</span><span class="grow"><b>${esc(S.name || "Seu perfil")}</b><span class="sub">${esc(profTxt() || "Idade, altura e peso")}</span></span>${ico("chev")}</button>
     <div class="sec"><h2>Treino</h2></div>
-    ${line("Idioma", seg("lang", [["pt","Português"],["en","English"]], LANG()))}
     ${line("Unidade", seg("unitMode", [["auto","Auto"],["lb","lb"],["kg","kg"]], S.settings.unitAuto === false ? unit : "auto"))}
     <p class="sub" style="font-size:.78rem;margin:6px 0 0">${S.settings.unitAuto === false ? "Unidade fixa." : `Automático pelo seu local (${esc(localInfo().tz || "fuso do aparelho")}): ${unit}. Os valores sempre mostram a conversão embaixo.`}</p>
     ${line("Meta por semana", seg("target", [[3,"3"],[4,"4"],[5,"5"],[6,"6"]], st.target))}
@@ -849,7 +848,7 @@ function pageSettings(){
     <div class="sec"><h2>Notificações</h2></div>
     <button class="setl" data-a="push" data-k="notif">${ico("bell")}<span class="grow"><b>Notificações no celular</b><div class="sub">${S.notif && S.notif.on ? "Ligadas, estilo "+esc(S.notif.tone) : "Desligadas"}</div></span>${ico("chev")}</button>
     <div class="sec"><h2>Integrações</h2></div>
-    <button class="setl" data-a="goalsSheet">${ico("food")}<span class="grow"><b>Metas de dieta</b><div class="sub">${S.nutri && S.nutri.kcal ? fmt0(S.nutri.kcal)+" kcal · proteína "+fmt0(S.nutri.p)+" g" : "Ainda não definidas"}</div></span>${ico("chev")}</button>
+    <button class="setl" data-a="goalsSheet">${ico("food")}<span class="grow"><b>Metas de dieta</b><div class="sub">${S.nutri && S.nutri.kcal ? fmt0(S.nutri.kcal)+" kcal · protein "+fmt0(S.nutri.p)+" g" : "Not set yetinidas"}</div></span>${ico("chev")}</button>
     <button class="setl" data-a="push" data-k="coach">${ico("spark")}<span class="grow"><b>Assistentes de IA</b><div class="sub">Converse com o Claude ou o ChatGPT sobre seus treinos</div></span>${ico("chev")}</button>
     <div class="sec"><h2>Ferramentas</h2></div>
     <button class="setl" data-a="ormSheet">${ico("calc")}<span class="grow">Calculadora de 1RM</span>${ico("chev")}</button>
@@ -862,42 +861,42 @@ function pageSettings(){
     <button class="setl" data-a="import">${ico("up")}<span class="grow">Restaurar backup</span>${ico("chev")}</button>
     <button class="setl" data-a="newEx">${ico("plus")}<span class="grow">Criar exercício</span>${ico("chev")}</button>
     <button class="setl" data-a="resetR" style="color:var(--red)">${ico("swap")}<span class="grow">${ui.confirm==="resetR"?"Toque de novo para restaurar":"Restaurar seu plano do ARC"}</span></button>
-    <p class="sub" style="font-size:.78rem;margin-top:20px">Ilustrações e dados de exercícios por <a href="https://repdb.co" rel="nofollow" target="_blank" style="color:inherit">RepDB (repdb.co)</a>. Alimentos da Tabela Brasileira de Composição de Alimentos (TACO), NEPA/UNICAMP. Programas inspirados em métodos conhecidos, sem afiliação com eles. Não é orientação médica.</p></div>`;
+    <p class="sub" style="font-size:.78rem;margin-top:20px">Exercise illustrations and data by <a href="https://repdb.co" rel="nofollow" target="_blank" style="color:inherit">RepDB (repdb.co)</a>. Photos from Free Exercise DB (public domain). Extra exercise metadata by <a href="https://movekit.com" target="_blank" style="color:inherit">MoveKit</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:inherit">CC BY 4.0</a>. Foods from the Brazilian Food Composition Table (TACO), NEPA/UNICAMP. Programs inspired by well-known methods, with no affiliation. Not medical advice.</p></div>`;
 }
 
 /* ===================== coach com IA ===================== */
 function trainingSummary(n){
   const unit = S.settings.unit, p = prog(), rec = recovery();
-  const sched = DAYS.map((d,i) => { const r = S.routines.find(x => x.id === S.settings.schedule[i]); return d+": "+(r ? r.name : "descanso"); }).join(", ");
+  const sched = DAYS.map((d,i) => { const r = S.routines.find(x => x.id === S.settings.schedule[i]); return d+": "+(r ? r.name : "rest"); }).join(", ");
   const B = S.body.slice().sort((a,b) => a.d < b.d ? -1 : 1);
   const lines = [
-    profTxt() ? `Perfil: ${profTxt()}${prof().sex ? ", sexo "+(prof().sex === "f" ? "feminino" : "masculino") : ""}.` : "",
-    `Unidade: ${unit}. Meta: ${S.settings.target} treinos por semana. ${S.settings.noLying ? "Prefere evitar supino deitado (reto, inclinado ou declinado no banco)." : ""}`,
-    p ? `Programa atual: ${p.name}.` : "Sem programa ativo.",
-    `Semana planejada: ${sched}.`,
-    B.length ? `Peso corporal: ${B.slice(-4).map(b => `${b.d} ${fmt(conv(b.w,b.u,unit))}`).join("; ")} ${unit}.` : "",
-    `Recuperação estimada (%): ${GRPS.map(g => g+" "+rec[g]).join(", ")}.`,
-    `Séries por músculo nos últimos 7 dias: ${Object.entries(musclesOf(Object.values(W).filter(w => w.start >= Date.now()-7*864e5))).filter(([,v]) => v > 0).map(([g,v]) => g+" "+fmt(v)).join(", ") || "nenhuma"}.`,
+    profTxt() ? `Profile: ${profTxt()}${prof().sex ? ", "+(prof().sex === "f" ? "female" : "male") : ""}${S.profile && S.profile.btype ? ", body type "+S.profile.btype : ""}.` : "",
+    `Units: ${unit}. Goal: ${S.settings.target} workouts a week. ${S.settings.noLying ? "Avoids lying bench press (flat, incline or decline on a bench)." : ""}`,
+    p ? `Current program: ${p.name}.` : "No active program.",
+    `Planned week: ${sched}.`,
+    B.length ? `Body weight: ${B.slice(-4).map(b => `${b.d} ${fmt(conv(b.w,b.u,unit))}`).join("; ")} ${unit}.` : "",
+    `Estimated recovery (%): ${GRPS.map(g => g+" "+rec[g]).join(", ")}.`,
+    `Sets per muscle in the last 7 days: ${Object.entries(musclesOf(Object.values(W).filter(w => w.start >= Date.now()-7*864e5))).filter(([,v]) => v > 0).map(([g,v]) => g+" "+fmt(v)).join(", ") || "none"}.`,
     dietSummary(),
-    `Últimos treinos:`
+    `Recent workouts:`
   ];
-  sortedW().slice(0, n).forEach(w => { lines.push(`- ${dkey(new Date(w.start))} ${w.name} (${w.imported ? "" : durTxt(w.end-w.start)+", "}${setCount(w)} séries): ` + w.items.map(x => `${EX(x.ex).name} ${x.sets.filter(isWork).map(s => (s.w ? fmt(conv(s.w,w.unit,unit))+"x" : "")+s.r+(s.rir!=null?"@"+s.rir+"rir":"")).join(",")}`).join("; ")); });
-  if(!Object.keys(W).length) lines.push("- nenhum treino registrado ainda");
+  sortedW().slice(0, n).forEach(w => { lines.push(`- ${dkey(new Date(w.start))} ${w.name} (${w.imported ? "" : durTxt(w.end-w.start)+", "}${setCount(w)} sets): ` + w.items.map(x => `${EX(x.ex).name} ${x.sets.filter(isWork).map(s => (s.w ? fmt(conv(s.w,w.unit,unit))+"x" : "")+s.r+(s.rir!=null?"@"+s.rir+"rir":"")).join(",")}`).join("; ")); });
+  if(!Object.keys(W).length) lines.push("- no workouts logged yet");
   return lines.filter(Boolean).join("\n");
 }
 function coachRules(){
-  return `Você é o coach de musculação e nutrição esportiva dentro do app pessoal de treino e dieta do usuário. Responda em português do Brasil, de forma direta e prática, com números concretos (cargas, séries, reps) quando fizer sentido. Seja honesto sobre riscos e pontos fracos, sem elogios vazios. Não invente dados: use só o resumo abaixo e as ferramentas. Se for sugerir um treino novo e as ferramentas estiverem disponíveis, use search_exercises para achar ids reais e create_routine para salvar, e diga ao usuário que a rotina foi criada. Respeite as preferências do usuário. Use listas curtas com "- " quando ajudar. Não use tabelas.\n\nResumo atual dos dados do usuário:\n${trainingSummary(8)}`;
+  return `You are the strength training and sports nutrition coach inside the user's personal workout and diet app. Reply in US English, direct and practical, with concrete numbers (weights, sets, reps) when it helps. Be honest about risks and weak points, with no empty praise. Don't make up data: use only the summary below and the tools. If you suggest a new workout and tools are available, use search_exercises to find real ids and create_routine to save it, then tell the user the routine was created. Respect the user's preferences. If a body type is given, use it lightly: ectomorph means fewer sets per session, compound focus, longer rest and a bigger surplus; endomorph means a smaller surplus and more protein. The weight trend outranks the label. Use short lists with "- " when useful. No tables.\n\nCurrent summary of the user's data:\n${trainingSummary(8)}`;
 }
 function coachTools(){
   return [
-    {name:"get_exercise_history", description:"Retorna as últimas sessões de um exercício (data, séries com carga e reps). Use o nome em português ou inglês, ou o id.", inputSchema:{type:"object", properties:{exercise:{type:"string"}}, required:["exercise"]},
-      execute(inp){ const q = norm(String(inp.exercise||"")); let id = LIB[inp.exercise] || S.custom[inp.exercise] ? String(inp.exercise) : null; if(!id){ const f = Object.keys(hist()).find(k => norm(EX(k).name+" "+EX(k).en).includes(q)) || (LIBL.find(x => x.nn.includes(q))||{}).i; id = f; } if(!id) throw new Error("exercício não encontrado"); const unit = S.settings.unit; return {exercise:EX(id).name, id, sessions:sessions(id).slice(0,8).map(s => ({date:dkey(new Date(s.w.start)), sets:s.sets.map(x => ({w:conv(x.w||0,s.w.unit,unit), r:x.r, rir:x.rir}))})), unit}; }},
-    {name:"get_nutrition", description:"Retorna o que o usuário comeu por dia (itens com gramas, kcal e macros) e as metas, para os últimos N dias (máximo 14).", inputSchema:{type:"object", properties:{days:{type:"number"}}},
+    {name:"get_exercise_history", description:"Returns the last sessions of an exercise (date, sets with weight and reps). Use the English name or the id.", inputSchema:{type:"object", properties:{exercise:{type:"string"}}, required:["exercise"]},
+      execute(inp){ const q = norm(String(inp.exercise||"")); let id = LIB[inp.exercise] || S.custom[inp.exercise] ? String(inp.exercise) : null; if(!id){ const f = Object.keys(hist()).find(k => norm(EX(k).name+" "+EX(k).en).includes(q)) || (LIBL.find(x => x.nn.includes(q))||{}).i; id = f; } if(!id) throw new Error("exercise not found"); const unit = S.settings.unit; return {exercise:EX(id).name, id, sessions:sessions(id).slice(0,8).map(s => ({date:dkey(new Date(s.w.start)), sets:s.sets.map(x => ({w:conv(x.w||0,s.w.unit,unit), r:x.r, rir:x.rir}))})), unit}; }},
+    {name:"get_nutrition", description:"Returns what the user ate per day (items with grams, kcal and macros) and the goals, for the last N days (max 14).", inputSchema:{type:"object", properties:{days:{type:"number"}}},
       execute(inp){ const n = Math.max(1, Math.min(14, Number(inp.days)||7)), out = []; for(let i = n-1; i >= 0; i--){ const k = dkey(new Date(Date.now()-i*864e5)), dd = F[k]; if(!dd || !dd.items.length) continue; const t = tot(dd.items); out.push({date:k, kcal:Math.round(t.kcal), protein:Math.round(t.p), carbs:Math.round(t.c), fat:Math.round(t.f), water_ml:dd.water||0, items:dd.items.map(x => ({meal:mealName(x.m, dd), name:x.n, grams:x.g||null, kcal:Math.round(x.kcal), protein:Math.round(x.p)}))}); } return {goals:S.nutri ? {kcal:S.nutri.kcal, protein:S.nutri.p, carbs:S.nutri.c, fat:S.nutri.f, water_ml:S.nutri.water} : null, days:out}; }},
-    {name:"search_exercises", description:"Busca exercícios na biblioteca do app. Retorna até 15 com id, nome, grupo muscular e equipamento. Use antes de criar uma rotina.", inputSchema:{type:"object", properties:{query:{type:"string", description:"termo em português ou inglês, ex. 'remada', 'lat pulldown'"}, muscle:{type:"string", description:"opcional: Peito, Costas, Ombros, Bíceps, Tríceps, Quadríceps, Posterior, Glúteos, Panturrilha, Abdômen"}}, required:["query"]},
-      execute(inp){ const terms = norm(String(inp.query||"")).split(" ").filter(Boolean), m = inp.muscle ? String(inp.muscle) : ""; return LIBL.filter(x => x.c === "strength" && terms.every(t => x.nn.includes(t)) && (!m || x.g === m) && !(S.settings.noLying && x.ly)).slice(0,15).map(x => ({id:x.i, name:x.n, group:x.g, equipment:EQL[x.k]})); }},
-    {name:"create_routine", description:"Cria uma nova rotina em Meus treinos do usuário. Não altera nem apaga nada existente. exercises usa ids retornados por search_exercises.", inputSchema:{type:"object", properties:{name:{type:"string"}, focus:{type:"string"}, exercises:{type:"array", items:{type:"object", properties:{id:{type:"string"}, sets:{type:"number"}, reps:{type:"string"}, rest:{type:"number"}}, required:["id"]}}}, required:["name","exercises"]},
-      execute(inp){ const items = (Array.isArray(inp.exercises) ? inp.exercises : []).map(x => ({ex:subLying(String(x.id)), n:Math.max(1, Math.min(10, Number(x.sets)||3)), reps:String(x.reps||"8-12"), rest:Math.max(30, Math.min(300, Number(x.rest)||90))})).filter(x => LIB[x.ex]); if(!items.length) throw new Error("nenhum id válido; use search_exercises"); const id = "r"+uid(); S.routines.push({id, name:String(inp.name||"Treino do coach").slice(0,60), focus:String(inp.focus||"Criada pelo coach").slice(0,120), items}); saveCore(true); ui.chatAct = (ui.chatAct||[]).concat(`Rotina "${S.routines[S.routines.length-1].name}" criada com ${items.length} exercícios`); return {ok:true, routine_id:id, exercises:items.length}; }}
+    {name:"search_exercises", description:"Searches the app's exercise library. Returns up to 15 with id, name, muscle group and equipment. Use before creating a routine.", inputSchema:{type:"object", properties:{query:{type:"string", description:"search term in English, e.g. 'row', 'lat pulldown'"}, muscle:{type:"string", description:"optional, one of these internal values: Peito (chest), Costas (back), Ombros (shoulders), Bíceps, Tríceps, Quadríceps, Posterior (hamstrings), Glúteos (glutes), Panturrilha (calves), Abdômen (abs)"}}, required:["query"]},
+      execute(inp){ const terms = norm(String(inp.query||"")).split(" ").filter(Boolean), m = inp.muscle ? String(inp.muscle) : ""; return LIBL.filter(x => x.c === "strength" && terms.every(t => x.nn.includes(t)) && (!m || x.g === m) && !(S.settings.noLying && x.ly)).slice(0,15).map(x => ({id:x.i, name:x.e || x.n, group:x.g, equipment:EQL[x.k]})); }},
+    {name:"create_routine", description:"Creates a new routine in the user's My workouts. Changes or deletes nothing that exists. exercises takes ids returned by search_exercises.", inputSchema:{type:"object", properties:{name:{type:"string"}, focus:{type:"string"}, exercises:{type:"array", items:{type:"object", properties:{id:{type:"string"}, sets:{type:"number"}, reps:{type:"string"}, rest:{type:"number"}}, required:["id"]}}}, required:["name","exercises"]},
+      execute(inp){ const items = (Array.isArray(inp.exercises) ? inp.exercises : []).map(x => ({ex:subLying(String(x.id)), n:Math.max(1, Math.min(10, Number(x.sets)||3)), reps:String(x.reps||"8-12"), rest:Math.max(30, Math.min(300, Number(x.rest)||90))})).filter(x => LIB[x.ex]); if(!items.length) throw new Error("no valid id; use search_exercises"); const id = "r"+uid(); S.routines.push({id, name:String(inp.name||"Coach workout").slice(0,60), focus:String(inp.focus||"Made by the coach").slice(0,120), items}); saveCore(true); ui.chatAct = (ui.chatAct||[]).concat(`Routine "${S.routines[S.routines.length-1].name}" created with ${items.length} exercises`); return {ok:true, routine_id:id, exercises:items.length}; }}
   ];
 }
 function md(t){
@@ -907,8 +906,8 @@ function md(t){
   if(inList) out += "</ul>"; return out || "…";
 }
 function claudeLink(q){ return "https://claude.ai/new?q=" + encodeURIComponent(coachPrompt(q)); }
-function coachPrompt(q){ return `Você é meu coach de musculação e nutrição. Use os dados do meu app de treino abaixo para me ajudar. Responda em português, direto e prático.\n\n${trainingSummary(5)}\n\nMinha pergunta: ${q || "Analise minhas últimas semanas e diga o que ajustar."}`; }
-function gptLink(q){ const prompt = `Você é meu coach de musculação. Use os dados do meu app de treino abaixo para me ajudar. Responda em português, direto e prático.\n\n${trainingSummary(5)}\n\nMinha pergunta: ${q || "Analise minhas últimas semanas e sugira ajustes de carga, volume e exercícios."}`; return "https://chatgpt.com/?q=" + encodeURIComponent(prompt.slice(0, 3500)); }
+function coachPrompt(q){ return `You are my strength training and nutrition coach. Use the data from my workout app below to help me. Answer in English, direct and practical.\n\n${trainingSummary(5)}\n\nMinha pergunta: ${q || "Review my last weeks and tell me what to adjust."}`; }
+function gptLink(q){ const prompt = `You are my strength training coach. Use the data from my workout app below to help me. Answer in English, direct and practical.\n\n${trainingSummary(5)}\n\nMinha pergunta: ${q || "Analise minhas últimas semanas e sugira ajustes de carga, volume e exercícios."}`; return "https://chatgpt.com/?q=" + encodeURIComponent(prompt.slice(0, 3500)); }
 function pageCoach(){
   const chat = ui.chat, busy = !!ui.chatCtl;
   const ok = window.claude ? R.sample !== null : !!(window.CargaAI && CargaAI.ready());
@@ -963,7 +962,7 @@ function renderWork(){
         <td class="ok"><button class="tick" data-a="tick" data-i="${i}" data-j="${j}" aria-label="Concluir série ${j+1}">${ico("check","")}</button></td></tr>`;
     }).join("");
     const lastDone = x.sets.map((s,j) => s.done && s.k !== "w" ? j : -1).filter(j => j >= 0).pop();
-    const rir = lastDone != null && !isT ? `<div class="rir">Reps sobrando? ${[0,1,2,3].map(v => `<button class="${x.sets[lastDone].rir===v?"on":""}" data-a="rir" data-i="${i}" data-j="${lastDone}" data-v="${v}">${v===3?"3+":v}</button>`).join("")}</div>` : "";
+    const rir = lastDone != null && !isT ? `<div class="rir">Reps left? ${[0,1,2,3].map(v => `<button class="${x.sets[lastDone].rir===v?"on":""}" data-a="rir" data-i="${i}" data-j="${lastDone}" data-v="${v}">${v===3?"3+":v}</button>`).join("")}</div>` : "";
     return `<section class="ex ${ss?"ss":""}" style="${ss?"--ssc:"+sgColor(x.sg):""}" aria-label="${esc(e.name)}">
       <div class="hd">${thumb(x.ex, "", "button", `data-a="exopen" data-v="${esc(x.ex)}" aria-label="Detalhes"`)}<div class="grow">${ss?`<div class="ssl">SUPERSET</div>`:""}<button class="nm" data-a="exopen" data-v="${esc(x.ex)}">${esc(e.name)}</button><div class="mt">${esc(x.reps||"")}${isT?" s":" reps"} · descanso ${mmss(x.rest||S.settings.rest)}</div></div><button class="kb" data-a="xmenu" data-i="${i}" aria-label="Opções do exercício">${ico("more")}</button></div>
       <div class="sug ${sug.kind==="up"?"up":""}">${sug.txt}${sug.w ? ` <span class="altc">(${altU(sug.w, unit)})</span>` : ""}</div>
@@ -1031,7 +1030,7 @@ function shFilter(){
     <div class="row" style="justify-content:space-between;position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="btn" data-a="xclear" style="background:none">Limpar tudo</button><button class="btn w" data-a="close">Mostrar ${n} exercícios</button></div>`;
 }
 function shDayPick(){ const i = ui.sheet.i; return shHead(DAYSL[i][0].toUpperCase()+DAYSL[i].slice(1)) + `<div class="menu">${S.routines.map(r => `<button data-a="setDay" data-v="${esc(r.id)}">${thumb((r.items[0]||{}).ex,"sm")}<span class="grow">${esc(r.name)}<div class="sub">${r.items.length} exercícios</div></span>${S.settings.schedule[i]===r.id ? ico("check") : ""}</button>`).join("")}<button data-a="setDay" data-v="">${ico("x")}<span class="grow">Descanso</span>${!S.settings.schedule[i] ? ico("check") : ""}</button></div>`; }
-function shGoal(){ const unit = S.settings.unit; return shHead("Meta de peso") + `<div class="row" style="flex-wrap:nowrap"><input class="inp" id="goalv" inputmode="decimal" value="${esc(S.goalW||"")}" placeholder="Meta" aria-label="Meta de peso em ${unit}"><span class="sub">${unit}</span><button class="btn w" data-a="saveGoal">Salvar</button></div>`; }
+function shGoal(){ const unit = S.settings.unit; return shHead("Meta de peso") + `<div class="row" style="flex-wrap:nowrap"><input class="inp" id="goalv" inputmode="decimal" value="${esc(S.goalW||"")}" placeholder="Meta" aria-label="Weight goal in ${unit}"><span class="sub">${unit}</span><button class="btn w" data-a="saveGoal">Salvar</button></div>`; }
 function shXmenu(){
   const i = ui.sheet.i, x = S.active.items[i], e = EX(x.ex), nx = S.active.items[i+1];
   const barbell = ["barra","smith","ez"].includes(e.k);
@@ -1081,7 +1080,7 @@ function shOrm(){
   return shHead("Calculadora de 1RM") + `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><label class="field"><span>Carga (${unit})</span><input inputmode="decimal" value="${esc(ui.sheet.w||"")}" data-in="ormw"></label><label class="field"><span>Repetições</span><input inputmode="numeric" value="${esc(ui.sheet.r||"")}" data-in="ormr"></label></div>
     ${one ? `<div style="text-align:center;margin:10px 0"><p class="sub">1RM estimado</p><b class="num" style="font-size:3rem">${fmt(one,0)} ${unit}</b><p class="sub" style="font-size:.8rem">Média das fórmulas de Epley e Brzycki. Fica menos preciso acima de 10 reps.</p></div><div class="kpis" style="--n:4">${[[95,2],[90,4],[85,6],[80,8],[75,10],[70,12],[65,15],[60,18]].map(([p,rr]) => `<div class="kpi"><b style="font-size:1.1rem">${fmt(roundTo(one*p/100, inc()))}</b><span>${p}% · ~${rr} reps</span></div>`).join("")}</div>` : `<p class="sub">Coloque uma série recente feita perto da falha.</p>`}`;
 }
-function shBw(){ const unit = S.settings.unit, B = S.body.slice().sort((a,b) => a.d < b.d ? 1 : -1); return shHead("Peso corporal") + `<div class="row" style="flex-wrap:nowrap"><input class="inp" id="bwv" inputmode="decimal" placeholder="Peso de hoje" aria-label="Peso de hoje em ${unit}"><span class="sub">${unit}</span><button class="btn w" data-a="saveBw">Salvar</button></div><p class="sub" style="font-size:.82rem">Pese-se de manhã, em jejum, algumas vezes por semana.</p><ul class="list" style="margin-top:6px">${B.slice(0,14).map(b => `<li class="li" style="border-bottom:1px solid var(--line)"><span class="grow">${shortDate(new Date(b.d+"T12:00").getTime())}</span><b>${fmt(conv(b.w,b.u,unit))} ${unit}</b><button class="circ" data-a="delBw" data-v="${esc(b.d)}" aria-label="Apagar">${ico("trash")}</button></li>`).join("")}</ul>`; }
+function shBw(){ const unit = S.settings.unit, B = S.body.slice().sort((a,b) => a.d < b.d ? 1 : -1); return shHead("Peso corporal") + `<div class="row" style="flex-wrap:nowrap"><input class="inp" id="bwv" inputmode="decimal" placeholder="Peso de hoje" aria-label="Today's weight in ${unit}"><span class="sub">${unit}</span><button class="btn w" data-a="saveBw">Salvar</button></div><p class="sub" style="font-size:.82rem">Pese-se de manhã, em jejum, algumas vezes por semana.</p><ul class="list" style="margin-top:6px">${B.slice(0,14).map(b => `<li class="li" style="border-bottom:1px solid var(--line)"><span class="grow">${shortDate(new Date(b.d+"T12:00").getTime())}</span><b>${fmt(conv(b.w,b.u,unit))} ${unit}</b><button class="circ" data-a="delBw" data-v="${esc(b.d)}" aria-label="Apagar">${ico("trash")}</button></li>`).join("")}</ul>`; }
 function shMeas(){
   const k = ui.sheet.mk, unitOf = k => k === "% de gordura" ? "%" : k === "Altura" ? "cm" : "cm";
   const l = S.meas.filter(m => m.k === k).sort((a,b) => a.d < b.d ? 1 : -1);
@@ -1220,7 +1219,7 @@ function applyPick(ids){
     else if(p.mode === "rswap"){ const r = S.routines.find(q => q.id === p.rid); if(r && r.items[p.i]) r.items[p.i].ex = id; }
   });
   saveCore(true);
-  toast(ids.length === 1 ? EX(ids[0]).name + (p.mode.includes("swap") ? " no lugar" : " adicionado") : ids.length+" exercícios adicionados");
+  toast(ids.length === 1 ? EX(ids[0]).name + (p.mode.includes("swap") ? " no lugar" : " adicionado") : ids.length+" exercises added");
   ui.pick = null; const t = ui.stack.pop(); render();
 }
 function refocus(id){ const e = $(id); if(e){ e.focus(); try{ e.setSelectionRange(e.value.length, e.value.length); }catch(x){} } }
@@ -1297,7 +1296,7 @@ const ACT = {
   rdel(b){ const i = +b.dataset.i; if(ui.confirm === "rdel"+i){ ui.confirm = null; curR().items.splice(i,1); saveCore(); closeSheet(); render(); } else { ui.confirm = "rdel"+i; renderSheet(); } },
   radd(){ const r = curR(); openPick({mode:"radd", rid:r.id}); },
   rday(b){ const r = curR(), i = +b.dataset.i; S.settings.schedule[i] = S.settings.schedule[i] === r.id ? null : r.id; saveCore(true); render(); },
-  rdup(){ const r = curR(); const c = clone(r); c.id = "r"+uid(); c.name = r.name+" (cópia)"; delete c.prog; S.routines.push(c); saveCore(true); ui.stack.pop(); push("routine", c.id); },
+  rdup(){ const r = curR(); const c = clone(r); c.id = "r"+uid(); c.name = r.name+" (copy)"; delete c.prog; S.routines.push(c); saveCore(true); ui.stack.pop(); push("routine", c.id); },
   rremove(){ if(armed("rremove")){ const id = curR().id; S.routines = S.routines.filter(r => r.id !== id); S.settings.schedule = S.settings.schedule.map(x => x === id ? null : x); saveCore(true); pop(); } },
   unit(b){ S.settings.unit = b.dataset.v; saveCore(true); render(); },
   target(b){ S.settings.target = +b.dataset.v; saveCore(true); render(); },
@@ -1415,7 +1414,7 @@ const MEALN = new Proxy({}, {get:(t, k) => mealName(k)});
 function normDay(dd){ (dd.items||[]).forEach(i => { if(i.m === "s") i.m = "o"; }); return dd; }
 function yItems(m){ const k = ui.fday || dkey(), y = fday(dkey(new Date(new Date(k+"T12:00").getTime() - 864e5))); let ym = m; if(m.startsWith("x")){ const nm = mealName(m), f = (y.xm||[]).find(x => x.n === nm); ym = f ? f.k : null; } return ym ? y.items.filter(x => x.m === ym) : []; }
 function loadFoods(){
-  if(!foodsP) foodsP = fetch("foods.json").then(r => r.json()).then(j => { FOODS = j.foods.map(x => ({id:"t"+x[0], n:x[1], cat:x[2], kcal:x[3], p:x[4], c:x[5], f:x[6], fb:x[7], per:100, nn:norm(x[1])})); return FOODS; }).catch(() => { foodsP = null; return null; });
+  if(!foodsP) foodsP = fetch("foods.json").then(r => r.json()).then(j => { FOODS = j.foods.map(x => ({id:"t"+x[0], n:x[8] || x[1], cat:x[2], kcal:x[3], p:x[4], c:x[5], f:x[6], fb:x[7], per:100, nn:norm(x[1] + " " + (x[8] || ""))})); return FOODS; }).catch(() => { foodsP = null; return null; });
   return foodsP;
 }
 function mealNow(){ const h = new Date().getHours() + new Date().getMinutes()/60; return h < 10.5 ? "b" : h < 15 ? "l" : h < 18 ? "o" : "d"; }
@@ -1439,8 +1438,8 @@ const tot = items => items.reduce((t,x) => ({kcal:t.kcal+(+x.kcal||0), p:t.p+(+x
 function goals(){ const n = S.nutri; return n && n.kcal ? n : null; }
 function bwKg(){ const B = S.body.slice().sort((a,b) => a.d < b.d ? -1 : 1), l = B[B.length-1]; return l ? conv(l.w, l.u, "kg") : null; }
 function calcGoals(pf){
-  const bmr = 10*pf.w + 6.25*pf.h - 5*pf.age + (pf.sex === "f" ? -161 : 5), tdee = bmr*pf.act, adj = {bulk:300, keep:0, cut:-450}[pf.goal] || 0;
-  const kcal = Math.round((tdee + adj)/10)*10, p = Math.round(pf.w*(pf.goal === "cut" ? 2.2 : 1.8)), f = Math.round(pf.w*.9), c = Math.max(0, Math.round((kcal - p*4 - f*9)/4));
+  const bmr = 10*pf.w + 6.25*pf.h - 5*pf.age + (pf.sex === "f" ? -161 : 5), tdee = bmr*pf.act, adj = ({bulk:{ecto:500, endo:200}, cut:{ecto:-350, endo:-500}}[pf.goal] || {})[pf.bt] ?? ({bulk:300, keep:0, cut:-450}[pf.goal] || 0);
+  const kcal = Math.round((tdee + adj)/10)*10, p = Math.round(pf.w*((pf.goal === "cut" ? 2.2 : 1.8) + (pf.bt === "endo" ? .2 : 0))), f = Math.round(pf.w*(pf.bt === "endo" ? .8 : .9)), c = Math.max(0, Math.round((kcal - p*4 - f*9)/4));
   return {kcal, p, c, f, water:Math.max(1500, Math.round(pf.w*35/250)*250), tdee:Math.round(tdee)};
 }
 function photoUrl(ph){ return ph ? (ph.a ? "/_blob/"+ph.a : ph.d || null) : null; }
@@ -1598,16 +1597,16 @@ async function getSample(){
 }
 function parseJSONLoose(t){ const a = t.indexOf("{"), b = t.lastIndexOf("}"); if(a < 0 || b <= a) throw new Error("json"); return JSON.parse(t.slice(a, b+1)); }
 const nnum = v => { const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", ".")); return isFinite(n) && n >= 0 ? n : 0; };
-const PLATE = (hasImg, text) => `Você é um nutricionista que estima o que tem numa refeição ${hasImg ? "a partir de uma foto" : "a partir de uma descrição"}.
-${hasImg ? "Identifique cada alimento visível e estime a porção em gramas pelo tamanho no prato. Use o prato e os talheres como escala (prato raso costuma ter 26 cm)." : "Use as quantidades descritas. Quando não houver quantidade, assuma uma porção comum de um adulto."}
-Considere óleo, manteiga, queijo e molhos visíveis ou prováveis no preparo e liste como item separado quando passar de 40 kcal.
-Use valores de tabelas de referência (TACO para comida brasileira, USDA para o resto). kcal e macros são da porção estimada, não por 100 g.
-${text ? `Informação do usuário: ${text}\n` : ""}Responda só com JSON válido, sem texto antes ou depois, neste formato:
-{"meal":"nome curto da refeição em português","items":[{"name":"nome em português","grams":150,"kcal":195,"protein":4.1,"carbs":42,"fat":0.4,"fiber":1.6,"confidence":"alta"}],"notes":"uma frase dizendo o que mais pode estar errado na estimativa"}
-confidence é alta, media ou baixa. Se não for comida, responda {"meal":"","items":[],"notes":"motivo"}.`;
-const LABEL = `Leia a tabela nutricional desta foto (Nutrition Facts americana ou tabela brasileira). Responda só com JSON válido, sem texto antes ou depois:
-{"name":"nome do produto se aparecer, senão o tipo de alimento, em português","serving_g":31,"serving_label":"texto da porção, ex. 1 scoop (31 g)","kcal":120,"protein":24,"carbs":3,"fat":1.5,"fiber":0}
-Os valores são de uma porção. serving_g é em gramas (ou ml para líquidos). Se não der para ler, responda {"error":"motivo curto"}.`;
+const PLATE = (hasImg, text) => `You are a nutritionist estimating what is in a meal ${hasImg ? "from a photo" : "from a description"}.
+${hasImg ? "Identify each visible food and estimate its portion in grams from its size on the plate. Use the plate and cutlery for scale (a dinner plate is usually 26 cm)." : "Use the amounts described. Where no amount is given, assume a typical adult portion."}
+Account for oil, butter, cheese and sauces that are visible or likely in the cooking, and list them as separate items when over 40 kcal.
+Use reference tables (TACO for Brazilian food, USDA for everything else). kcal and macros are for the estimated portion, not per 100 g.
+${text ? `User's note: ${text}\n` : ""}Reply with valid JSON only, no text before or after, in this format:
+{"meal":"short meal name in English","items":[{"name":"food name in English","grams":150,"kcal":195,"protein":4.1,"carbs":42,"fat":0.4,"fiber":1.6,"confidence":"alta"}],"notes":"one sentence in English on what is most likely off in the estimate"}
+confidence must be exactly "alta" (high), "media" (medium) or "baixa" (low). If it is not food, reply {"meal":"","items":[],"notes":"reason in English"}.`;
+const LABEL = `Read the nutrition label in this photo (US Nutrition Facts or a Brazilian table). Reply with valid JSON only, no text before or after:
+{"name":"product name if visible, otherwise the food type, in English","serving_g":31,"serving_label":"serving text, e.g. 1 scoop (31 g)","kcal":120,"protein":24,"carbs":3,"fat":1.5,"fiber":0}
+Values are for one serving. serving_g is in grams (or ml for liquids). If it can't be read, reply {"error":"short reason in English"}.`;
 let fotoMode = null;
 async function runAI(){
   const s = ui.sheet; if(!s || s.k !== "ai") return;
@@ -1623,12 +1622,12 @@ async function runAI(){
     if(ui.sheet !== s) return;
     const j = parseJSONLoose(r.text);
     if(s.mode === "label"){
-      if(j.error){ s.st = "err"; s.err = "Não consegui ler o rótulo: "+String(j.error).slice(0,140); renderSheet(); return; }
+      if(j.error){ s.st = "err"; s.err = "Couldn't read the label: "+String(j.error).slice(0,140); renderSheet(); return; }
       ui.sheet = {k:"fnewFood", m:s.m, v:{n:String(j.name||"Produto").slice(0,60), sg:nnum(j.serving_g)||100, kcal:Math.round(nnum(j.kcal)), p:+nnum(j.protein).toFixed(1), c:+nnum(j.carbs).toFixed(1), f:+nnum(j.fat).toFixed(1), fb:+nnum(j.fiber).toFixed(1)}, img:s.img};
       toast("Rótulo lido. Confira os números."); renderSheet(); return;
     }
     const items = (Array.isArray(j.items) ? j.items : []).map(x => { const g = nnum(x.grams); return {n:String(x.name||"Alimento").slice(0,60), g, g0:g||1, b:{kcal:nnum(x.kcal), p:nnum(x.protein), c:nnum(x.carbs), f:nnum(x.fat), fb:nnum(x.fiber)}, conf:String(x.confidence||"").slice(0,6)}; }).filter(x => x.b.kcal > 0 || x.g > 0);
-    if(!items.length){ s.st = "err"; s.err = j.notes ? "Não reconheci comida aqui: "+String(j.notes).slice(0,160) : "Não reconheci nenhum alimento. Tente outra foto ou descreva."; renderSheet(); return; }
+    if(!items.length){ s.st = "err"; s.err = j.notes ? "Didn't find food here: "+String(j.notes).slice(0,160) : "Não reconheci nenhum alimento. Tente outra foto ou descreva."; renderSheet(); return; }
     s.res = {meal:String(j.meal||"Refeição").slice(0,60), notes:String(j.notes||"").slice(0,240), items}; s.st = "done"; renderSheet();
   }catch(e){
     if(ui.sheet !== s) return;
@@ -1728,11 +1727,11 @@ Object.assign(ACT, {
 });
 function dietSummary(){
   const g = goals(), L = last7(), td = L[6], logged = L.filter(x => x.n);
-  if(!logged.length && !g) return "Dieta: sem registros.";
+  if(!logged.length && !g) return "Diet: nothing logged.";
   const parts = [];
-  if(g) parts.push(`Metas de dieta: ${fmt0(g.kcal)} kcal, proteína ${fmt0(g.p)} g, carbo ${fmt0(g.c)} g, gordura ${fmt0(g.f)} g${g.goal ? ", objetivo "+({bulk:"ganhar massa", keep:"manter", cut:"perder gordura"}[g.goal]) : ""}.`);
-  parts.push(`Hoje: ${fmt0(td.t.kcal)} kcal, P ${fmt0(td.t.p)} g, C ${fmt0(td.t.c)} g, G ${fmt0(td.t.f)} g, água ${fmt(fday(dkey()).water/1000)} L.`);
-  if(logged.length) parts.push(`Últimos 7 dias com registro (${logged.length}/7): ` + logged.map(x => `${x.k} ${fmt0(x.t.kcal)} kcal P ${fmt0(x.t.p)}`).join("; ") + ".");
+  if(g) parts.push(`Diet goals: ${fmt0(g.kcal)} kcal, protein ${fmt0(g.p)} g, carbs ${fmt0(g.c)} g, fat ${fmt0(g.f)} g${g.goal ? ", goal "+({bulk:"gain muscle", keep:"maintain", cut:"lose fat"}[g.goal]) : ""}.`);
+  parts.push(`Today: ${fmt0(td.t.kcal)} kcal, P ${fmt0(td.t.p)} g, C ${fmt0(td.t.c)} g, F ${fmt0(td.t.f)} g, water ${fmt(fday(dkey()).water/1000)} L.`);
+  if(logged.length) parts.push(`Last 7 days logged (${logged.length}/7): ` + logged.map(x => `${x.k} ${fmt0(x.t.kcal)} kcal P ${fmt0(x.t.p)}`).join("; ") + ".");
   return parts.join("\n");
 }
 function readGoalForm(){ const s0 = ui.sheet; s0.act = +$("g-act").value; s0.goal = $("g-goal").value; const c = goalCalcNow(s0.act, s0.goal), el = $("gres"); if(el) el.innerHTML = goalResHTML(c); }
@@ -1783,7 +1782,7 @@ function followProgram(pid, quiet){
 }
 function cloneProg(p){
   const id = "my-"+uid();
-  const c = {id, name:p.custom ? p.name+" (cópia)" : p.name, goal:(p.goal||[]).slice(), level:p.level, dpw:p.dpw, dur:p.dur, equip:p.equip, desc:p.desc, sched:(p.sched||[]).slice(), days:p.days.map(d => [d[0], d[1], d[2]]), custom:true, from:p.from || p.id};
+  const c = {id, name:p.custom ? p.name+" (copy)" : p.name, goal:(p.goal||[]).slice(), level:p.level, dpw:p.dpw, dur:p.dur, equip:p.equip, desc:p.desc, sched:(p.sched||[]).slice(), days:p.days.map(d => [d[0], d[1], d[2]]), custom:true, from:p.from || p.id};
   if(p.single) c.single = true; if(p.addon) c.addon = true;
   S.myProgs[id] = c; saveCore(true); syncMyProgs(); return c;
 }
@@ -1920,7 +1919,7 @@ function chipsInfo(e){ return [EQL[e.k]||"Outros", DIFF[e.d]||"", e.m === "c" ? 
 function bodySVG(vals, opt){
   opt = opt || {}; const P = opt.pal || palette();
   const max = Math.max(opt.scale || 1, ...Object.values(vals));
-  const fill = g => { if(opt.cats){ const c = opt.cats[g]; return c === "p" ? "#ff453a" : c === "s" ? "#0a84ff" : rgb(P.mus); } const v = vals[g] || 0; return v > 0 ? rgb(mix(P.mus, P.acc, .25 + .75*Math.min(1, v/max))) : rgb(P.mus); };
+  const fill = g => { if(opt.colors) return opt.colors[g] || rgb(P.mus); if(opt.cats){ const c = opt.cats[g]; return c === "p" ? "#ff453a" : c === "s" ? "#0a84ff" : rgb(P.mus); } const v = vals[g] || 0; return v > 0 ? rgb(mix(P.mus, P.acc, .25 + .75*Math.min(1, v/max))) : rgb(P.mus); };
   const fig = (map, dx, label) => {
     const side = sh => sh.map(d => `<path d="${d}"/>`).join("");
     let s = `<g transform="translate(${dx},0)"><g fill="${rgb(P.sil)}"><ellipse cx="50" cy="15" rx="9.5" ry="11.5"/><rect x="45" y="23" width="10" height="9" rx="3"/>${side(SIL)}<g transform="matrix(-1 0 0 1 100 0)">${side(SIL)}<ellipse cx="17" cy="97" rx="3.8" ry="5.5"/></g><ellipse cx="17" cy="97" rx="3.8" ry="5.5"/></g>`;
@@ -1993,7 +1992,7 @@ function pageExercise(top){
     const alts = alternatives(id);
     body = hero + acts + `<h3 class="xh">Músculos alvo</h3><div class="bodywrap">${bodySVG({}, {cats:muscleCats(e), labels:false, aria:"Músculos trabalhados", pal:(() => { const P = palette(); return Object.assign({}, P, {mus:mix(P.mus, [255,255,255], .16), sil:mix(P.sil, [255,255,255], .08)}); })()})}</div>${muscleLegend(e)}` + strengthCard(id) +
       (det && det[0] ? `<p style="margin:14px 0 0">${esc(det[0])}</p>` : "") + `<div class="row" style="margin:12px 0 0">${chipsInfo(e)}</div>` +
-      (det && det[1] && det[1].length ? `<h3 class="xh">Como fazer ${tr ? `<span class="sub">traduzido pelo Claude</span>` : english ? `<span class="sub">${exTrTried.has(id) ? "em inglês" : "traduzindo…"}</span>` : ""}</h3><ol class="steps">${det[1].map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : (LIB[id] && !DET ? `<p class="sub">Carregando instruções…</p>` : "")) +
+      (det && det[1] && det[1].length ? `<h3 class="xh">Como fazer ${tr ? `<span class="sub">traduzido pelo Claude</span>` : english ? `<span class="sub">${exTrTried.has(id) ? "em inglês" : "traduzindo…"}</span>` : ""}</h3><ol class="steps">${det[1].map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : (LIB[id] && LIB[id].w ? `<p class="sub">Step-by-step demo video on <a href="${esc(LIB[id].w)}" target="_blank" rel="noopener" style="color:var(--ink)">MoveKit</a>.</p>` : LIB[id] && !DET ? `<p class="sub">Carregando instruções…</p>` : "")) +
       (det && det[2] && det[2].length ? `<h3 class="xh">Dicas</h3><ul style="margin:0;padding-left:20px">${det[2].map(s => `<li style="margin-bottom:8px">${esc(s)}</li>`).join("")}</ul>` : "") +
       (alts.length ? `<h3 class="xh">Exercícios alternativos</h3><div class="car xcar">${alts.map(xcard).join("")}</div>` : "") +
       `<h3 class="xh">Sua anotação</h3><textarea class="inp" data-in="cue" data-v="${esc(id)}" placeholder="Ex. banco na posição 4, máquina perto da janela no ARC" style="min-height:70px">${esc(e.cue)}</textarea>
@@ -2062,14 +2061,15 @@ function setPdayItems(p, di, items){ p.days[di][2] = itemsStr(items); saveProg(p
 
 /* ---------- conhecimento ---------- */
 const GUIDES = [
-  {id:"overload", ic:"bolt", c:"#ff6b1a", t:"Como progredir", s:"Dupla progressão e sobrecarga", b:`<p>Músculo cresce quando o treino fica um pouco mais difícil com o tempo. O jeito mais simples é a <b>dupla progressão</b>.</p><ul><li>Escolha uma faixa de reps, por exemplo 8 a 12.</li><li>Use uma carga com que você faz 8. Nas semanas seguintes, tente fazer mais reps com a mesma carga.</li><li>Quando fizer 12 em todas as séries, suba a carga no menor salto possível e volte para 8.</li></ul><p>É exatamente isso que o card laranja de sugestão faz durante o treino. Ele olha suas últimas sessões e as reps que sobraram.</p>`},
-  {id:"volume", ic:"dumb", c:"#0a84ff", t:"Quantas séries por semana", s:"Volume para hipertrofia", b:`<p>Para ganhar massa, a maior parte das pesquisas aponta que <b>10 ou mais séries por músculo por semana</b> crescem mais do que menos de 5. Uma meta-análise de Schoenfeld e colegas (2017) encontrou essa relação dose-resposta.</p><ul><li>Comece perto de 10 séries por músculo e suba aos poucos.</li><li>Acima de 20 séries por semana, muita gente para de recuperar bem.</li><li>Dividir o volume em duas sessões por semana costuma funcionar melhor do que tudo num dia só.</li></ul><p>Em Você, o card de volume semanal mostra onde cada músculo está.</p>`},
-  {id:"rir", ic:"target", c:"#30d158", t:"Falha e reps sobrando", s:"Quão perto da falha treinar", b:`<p>Treinar perto da falha importa, mas ir até a falha total em toda série cansa demais. O ponto ideal para a maioria das séries é deixar <b>1 a 3 reps sobrando</b> (RIR 1 a 3).</p><ul><li>Exercícios compostos pesados (agachamento, terra): fique em 2 a 3 reps sobrando.</li><li>Isoladores e máquinas: pode chegar a 0 ou 1 com segurança.</li><li>Marque as reps sobrando no app. Assim ele sabe quando subir a carga.</li></ul>`},
-  {id:"rest", ic:"clock", c:"#bf5af2", t:"Quanto descansar", s:"Intervalos entre séries", b:`<p>Descansos mais longos permitem levantar mais carga nas séries seguintes. Um estudo de Schoenfeld e colegas (2016) viu mais ganho de força e de massa com 3 minutos do que com 1 minuto em exercícios compostos.</p><ul><li>Compostos pesados: 2 a 3 minutos.</li><li>Isoladores: 60 a 90 segundos.</li><li>Superséries de músculos opostos economizam tempo sem perder muito.</li></ul>`},
-  {id:"protein", ic:"food", c:"#ffb020", t:"Proteína e calorias", s:"Comer para crescer", b:`<p>Uma meta-análise de Morton e colegas (2018) mostrou que o ganho de massa com treino para de aumentar por volta de <b>1,6 g de proteína por kg de peso por dia</b>. Ir até 2,2 g/kg é uma margem de segurança.</p><ul><li>Divida a proteína em 3 a 5 refeições.</li><li>Para ganhar massa com pouca gordura, um superávit de 200 a 400 kcal costuma bastar.</li><li>Se o peso não sobe em duas semanas, some 150 a 200 kcal. A estimativa de gasto real na aba Dieta ajuda nisso.</li></ul>`},
-  {id:"sleep", ic:"user", c:"#5e5ce6", t:"Sono e recuperação", s:"Onde o músculo cresce", b:`<p>Dormir pouco atrapalha força, recuperação e o controle do apetite. Para quem treina pesado, <b>7 a 9 horas</b> é o alvo.</p><ul><li>Horário regular conta tanto quanto a duração.</li><li>Semanas de prova pedem menos volume, não mais.</li><li>A recuperação muscular do app é uma estimativa a partir das séries. Ela não sabe como você dormiu.</li></ul>`},
-  {id:"deload", ic:"swap", c:"#ff375f", t:"Deload", s:"Quando aliviar", b:`<p>Deload é uma semana com cerca de metade das séries e cargas confortáveis. Serve para dissipar o cansaço acumulado.</p><ul><li>Faça a cada 4 a 8 semanas, ou quando a força cair em vários exercícios seguidos.</li><li>Dor articular persistente e falta de vontade de treinar também são sinais.</li><li>Em Explorar há um treino de deload pronto.</li></ul>`},
-  {id:"nobench", ic:"dumb", c:"#00b39b", t:"Peito sem supino deitado", s:"Alternativas que funcionam", b:`<p>O peito cresce com qualquer exercício que estica e contrai o peitoral com carga. O banco não é obrigatório.</p><ul><li><b>Máquina de supino sentado</b> e <b>supino no cabo</b>: o movimento é o mesmo, com menos exigência de ombro.</li><li><b>Landmine press</b>: ótimo para peito superior.</li><li><b>Paralelas</b> com o tronco inclinado para frente.</li><li><b>Crucifixo no cabo e peck deck</b> para alongar sob carga.</li></ul><p>Com a opção de evitar supino deitado ligada, o app troca esses exercícios sozinho nos programas.</p>`}
+  {id:"overload", ic:"bolt", c:"#ff6b1a", t:"How to progress", s:"Double progression and overload", b:`<p>Muscle grows when training gets a little harder over time. The simplest way to do that is <b>double progression</b>.</p><ul><li>Pick a rep range, for example 8 to 12.</li><li>Use a weight you can lift for 8. Over the next weeks, do more reps with the same weight.</li><li>Once you hit 12 on every set, add the smallest weight jump you can and go back to 8.</li></ul><p>That is exactly what the orange suggestion card does during a workout. It looks at your last sessions and the reps you had left.</p>`},
+  {id:"volume", ic:"dumb", c:"#0a84ff", t:"How many sets a week", s:"Volume for hypertrophy", b:`<p>For building muscle, most research shows that <b>10 or more sets per muscle per week</b> grow more than fewer than 5. A meta-analysis by Schoenfeld and colleagues (2017) found this dose-response relationship.</p><ul><li>Start near 10 sets per muscle and add slowly.</li><li>Above 20 sets a week, many people stop recovering well.</li><li>Splitting the volume over two sessions a week usually works better than one big day.</li></ul><p>In You, the weekly volume card shows where each muscle stands.</p>`},
+  {id:"rir", ic:"target", c:"#30d158", t:"Failure and reps in reserve", s:"How close to failure to train", b:`<p>Training close to failure matters, but going all the way on every set is too tiring. The sweet spot for most sets is leaving <b>1 to 3 reps in reserve</b> (RIR 1 to 3).</p><ul><li>Heavy compound lifts (squat, deadlift): stay at 2 to 3 reps in reserve.</li><li>Isolation and machine work: 0 or 1 is safe.</li><li>Log your reps in reserve in the app so it knows when to raise the weight.</li></ul>`},
+  {id:"rest", ic:"clock", c:"#bf5af2", t:"How long to rest", s:"Rest between sets", b:`<p>Longer rest lets you lift more weight on the next sets. A study by Schoenfeld and colleagues (2016) found more strength and size gains with 3 minutes than with 1 minute on compound lifts.</p><ul><li>Heavy compounds: 2 to 3 minutes.</li><li>Isolation work: 60 to 90 seconds.</li><li>Supersets of opposing muscles save time without losing much.</li></ul>`},
+  {id:"protein", ic:"food", c:"#ffb020", t:"Protein and calories", s:"Eat to grow", b:`<p>A meta-analysis by Morton and colleagues (2018) showed that muscle gain from training stops increasing at around <b>1.6 g of protein per kg of body weight per day</b>. Going up to 2.2 g/kg is a safety margin.</p><ul><li>Split protein across 3 to 5 meals.</li><li>To gain muscle with little fat, a surplus of 200 to 400 kcal is usually enough.</li><li>If your weight doesn't move in two weeks, add 150 to 200 kcal. The real burn estimate in the Diet tab helps with this.</li></ul>`},
+  {id:"sleep", ic:"user", c:"#5e5ce6", t:"Sleep and recovery", s:"Where muscle grows", b:`<p>Short sleep hurts strength, recovery and appetite control. For hard training, <b>7 to 9 hours</b> is the target.</p><ul><li>A regular schedule matters as much as the hours.</li><li>Exam weeks call for less volume, not more.</li><li>The app's muscle recovery is an estimate from your sets. It doesn't know how you slept.</li></ul>`},
+  {id:"deload", ic:"swap", c:"#ff375f", t:"Deload", s:"When to back off", b:`<p>A deload is a week with about half the sets and comfortable weights. It clears accumulated fatigue.</p><ul><li>Do one every 4 to 8 weeks, or when strength drops on several lifts in a row.</li><li>Lingering joint pain and no motivation to train are signs too.</li><li>There is a ready-made deload workout in Explore.</li></ul>`},
+  {id:"nobench", ic:"dumb", c:"#00b39b", t:"Chest without flat bench", s:"Alternatives that work", b:`<p>The chest grows with any exercise that stretches and contracts the pecs under load. The bench is optional.</p><ul><li><b>Seated chest press machine</b> and <b>cable chest press</b>: the same movement, with less stress on the shoulder.</li><li><b>Landmine press</b>: great for the upper chest.</li><li><b>Dips</b> with the torso leaning forward.</li><li><b>Cable fly and pec deck</b> for a loaded stretch.</li></ul><p>With "Avoid lying bench press" on, the app swaps these exercises in programs by itself.</p>`},
+  {id:"bodytype", ic:"user", c:"#ff9f0a", t:"Body type", s:"What it changes and what it doesn't", b:`<p>Ectomorph, mesomorph and endomorph are useful shorthand for how easily you gain weight, not fixed categories. Research doesn't support training each type differently in any big way.</p><ul><li><b>Ectomorph</b> (gains slowly): the app sets a larger calorie surplus and more carbs, and the coach keeps sessions shorter with longer rest, so you can recover and eat enough.</li><li><b>Endomorph</b> (gains easily): a smaller surplus and more protein.</li><li><b>Mesomorph</b> or not set: standard targets.</li></ul><p>Your weight trend beats any label. If the scale doesn't move in two weeks, the diet tab will tell you to adjust.</p>`}
 ];
 function guidesCarousel(){ return `<div class="sec"><h2>Aprender</h2></div><div class="car">${GUIDES.map(g => `<button class="gcard" data-a="push" data-k="guide" data-v="${g.id}" style="--gc:${g.c}"><span class="gi">${ico(g.ic)}</span><b>${esc(g.t)}</b><span>${esc(g.s)}</span></button>`).join("")}</div>`; }
 function pageGuide(top){ const g = GUIDES.find(x => x.id === top.v); if(!g) return pbar("Guia"); return pbar(g.t) + `<div class="wrap guide"><div class="ghero" style="--gc:${g.c}"><span class="gi">${ico(g.ic)}</span><h2>${esc(g.t)}</h2><p>${esc(g.s)}</p></div>${g.b}<p class="sub" style="font-size:.76rem;margin-top:20px">Conteúdo educativo. Não substitui orientação de um profissional de saúde.</p></div>`; }
@@ -2092,9 +2092,9 @@ function tdeeEst(){
 }
 function tdeeCard(){
   const r = tdeeEst(), g = goals(), unit = S.settings.unit;
-  if(r.need){ const parts = [r.need.logs ? `${r.need.logs} dias com registro` : "", r.need.w ? `${r.need.w} pesagens` : "", !r.need.w && r.need.span ? `pesagens cobrindo mais ${r.need.span} dias` : ""].filter(Boolean); return `<div class="card tdee"><div class="row" style="flex-wrap:nowrap">${ico("wand")}<div class="grow"><b>Gasto real estimado</b><div class="sub">Com seus registros, o app calcula quanto você realmente gasta, como o MacroFactor faz. Faltam ${esc(parts.join(" e "))}.</div></div></div></div>`; }
+  if(r.need){ const parts = [r.need.logs ? `${r.need.logs} dias com registro` : "", r.need.w ? `${r.need.w} pesagens` : "", !r.need.w && r.need.span ? `pesagens cobrindo mais ${r.need.span} dias` : ""].filter(Boolean); return `<div class="card tdee"><div class="row" style="flex-wrap:nowrap">${ico("wand")}<div class="grow"><b>Estimated real burn</b><div class="sub">Com seus registros, o app calcula quanto você realmente gasta, como o MacroFactor faz. Faltam ${esc(parts.join(" e "))}.</div></div></div></div>`; }
   const wk = unit === "kg" ? r.slope : r.slope/0.45359237, adj = g && g.goal ? ({bulk:300, keep:0, cut:-450}[g.goal]||0) : 0, sug = r.tdee + adj;
-  return `<div class="card tdee"><div class="row" style="flex-wrap:nowrap">${ico("wand")}<div class="grow"><b>Gasto real estimado</b><div class="big" style="font-size:1.6rem">${fmt0(r.tdee)} <small class="sub">kcal/dia</small></div><div class="sub">Você comeu em média ${fmt0(r.intake)} kcal e o peso mudou ${wk >= 0 ? "+" : ""}${fmt(wk)} ${unit} por semana (${r.logs} dias, ${r.nw} pesagens).</div></div></div>${g ? `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><span class="sub grow">Meta sugerida para ${({bulk:"ganhar massa", keep:"manter", cut:"perder gordura"}[g.goal]||"seu objetivo")}: <b style="color:var(--ink)">${fmt0(sug)} kcal</b></span>${Math.abs(sug - g.kcal) > 80 ? `<button class="btn w sm" data-a="tdeeUse" data-v="${sug}">Usar</button>` : `<span class="pct">Na meta</span>`}</div>` : ""}</div>`;
+  return `<div class="card tdee"><div class="row" style="flex-wrap:nowrap">${ico("wand")}<div class="grow"><b>Estimated real burn</b><div class="big" style="font-size:1.6rem">${fmt0(r.tdee)} <small class="sub">kcal/dia</small></div><div class="sub">You ate ${fmt0(r.intake)} kcal on average and your weight changed ${wk >= 0 ? "+" : ""}${fmt(wk)} ${unit} a week (${r.logs} days, ${r.nw} weigh-ins).</div></div></div>${g ? `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><span class="sub grow">Suggested goal to ${({bulk:"gain muscle", keep:"maintain", cut:"lose fat"}[g.goal]||"reach your goal")}: <b style="color:var(--ink)">${fmt0(sug)} kcal</b></span>${Math.abs(sug - g.kcal) > 80 ? `<button class="btn w sm" data-a="tdeeUse" data-v="${sug}">Use</button>` : `<span class="pct">On target</span>`}</div>` : ""}</div>`;
 }
 function genWorkout(min){
   const rec = recovery(), blocks = {Push:["Peito","Ombros","Tríceps"], Pull:["Costas","Bíceps","Trapézio"], Pernas:["Quadríceps","Posterior","Glúteos","Panturrilha"]};
@@ -2135,7 +2135,7 @@ Object.assign(ACT, {
   xmore(b){ openSheet({k:"xmore", id:b.dataset.v}); },
   howlog(b){ openSheet({k:"howlog", id:b.dataset.v}); },
   async xshare(b){ const e = EX(b.dataset.v), txt = `${e.name}${e.en && e.en !== e.name ? " ("+e.en+")" : ""}. Músculos: ${(e.p||[]).map(m => MUSPT[m]||m).join(", ") || e.g}.`; try{ if(navigator.share){ await navigator.share({title:e.name, text:txt}); return; } }catch(x){ return; } try{ await navigator.clipboard.writeText(txt); toast("Copiado para compartilhar"); }catch(x){ toast("Não consegui compartilhar"); } },
-  xdup(b){ const e = EX(b.dataset.v), id = "c"+uid(); S.custom[id] = {id, name:e.name+" (cópia)", g:e.g, k:e.k, t:e.t, img:e.img, cue:e.cue}; saveCore(true); closeSheet(); toast("Exercício duplicado"); push("exercise", id); },
+  xdup(b){ const e = EX(b.dataset.v), id = "c"+uid(); S.custom[id] = {id, name:e.name+" (copy)", g:e.g, k:e.k, t:e.t, img:e.img, cue:e.cue}; saveCore(true); closeSheet(); toast("Exercício duplicado"); push("exercise", id); },
   async xtr(b){
     const id = b.dataset.v, d = DET && DET[id]; if(!d) return;
     const sample = await getSample().catch(() => null); if(!sample){ toast("A tradução usa o Claude e só funciona com o app aberto no Claude"); return; }
@@ -2145,7 +2145,7 @@ Object.assign(ACT, {
       const j = parseJSONLoose(r.text); ui.tr[id] = [String(j.d||""), (j.steps||[]).map(String), (j.tips||[]).map(String)]; lsSet("carga.tr", ui.tr); renderPage(); toast("Traduzido");
     }catch(e){ toast(e && e.code === "not_granted" ? "Você não autorizou o Claude" : "Não consegui traduzir agora"); renderPage(); }
   },
-  progClone(b){ const p = progById(b.dataset.v); if(!p) return; const c = cloneProg(p); if(b.dataset.dup) c.name = p.name+" (cópia)"; saveCore(true); toast("Cópia criada em Meus programas"); ui.stack.pop(); push("program", c.id); push("pedit", c.id); },
+  progClone(b){ const p = progById(b.dataset.v); if(!p) return; const c = cloneProg(p); if(b.dataset.dup) c.name = p.name+" (copy)"; saveCore(true); toast("Cópia criada em Meus programas"); ui.stack.pop(); push("program", c.id); push("pedit", c.id); },
   pdone(b){ ui.stack.pop(); render(); toast("Programa salvo"); },
   papply(b){ followProgram(b.dataset.v, true); saveCore(true); toast("Rotinas atualizadas com as mudanças"); render(); },
   pdel(b){ if(ui.confirm !== "pdel"){ ui.confirm = "pdel"; renderPage(); setTimeout(() => { if(ui.confirm === "pdel"){ ui.confirm = null; renderPage(); } }, 3500); return; } ui.confirm = null; const id = b.dataset.v; delete S.myProgs[id]; S.favP = (S.favP||[]).filter(x => x !== id); saveCore(true); syncMyProgs(); ui.stack = ui.stack.filter(t => t.v !== id); toast("Programa apagado"); render(); },
@@ -2170,7 +2170,7 @@ function applyPick(ids){
     else if(p.mode === "pswap"){ const pr = progById(p.pid); if(pr){ const it = pdayItems(pr, p.di); if(it[p.ii]) it[p.ii].ex = id; setPdayItems(pr, p.di, it); } }
   });
   saveCore(true);
-  toast(ids.length === 1 ? EX(ids[0]).name + (p.mode.includes("swap") ? " no lugar" : " adicionado") : ids.length+" exercícios adicionados");
+  toast(ids.length === 1 ? EX(ids[0]).name + (p.mode.includes("swap") ? " no lugar" : " adicionado") : ids.length+" exercises added");
   ui.pick = null; ui.stack.pop(); render();
 }
 function drawCharts(){
@@ -2261,6 +2261,27 @@ function xpData(){
   const v = {xp, lvl, into:xp-acc, need, name:LEVELS[Math.min(LEVELS.length-1, Math.floor((lvl-1)/2))]};
   xpC = {k:key, v}; return v;
 }
+/* ---------- muscle ranks: weeks in the last 8 with enough sets to grow ---------- */
+const RANKS = [["Unranked",null],["Iron","#8a929c"],["Bronze","#c8834e"],["Silver","#c3ccd8"],["Gold","#f2b632"],["Platinum","#6fe0cf"]];
+const BIGM = {"Peito":1,"Costas":1,"Ombros":1,"Quadríceps":1,"Posterior":1,"Glúteos":1};
+function muscleRanks(){
+  const now = Date.now(), all = Object.values(W), out = {};
+  const weeks = Array.from({length:8}, (_,i) => musclesOf(all.filter(w => w.start < now - i*7*864e5 && w.start >= now - (i+1)*7*864e5)));
+  GRPS.forEach(g => { const need = BIGM[g] ? 10 : 6, n = weeks.filter(c => (c[g]||0) >= need).length; out[g] = {n, r:n === 0 ? 0 : n <= 2 ? 1 : n <= 4 ? 2 : n <= 6 ? 3 : n === 7 ? 4 : 5}; });
+  return out;
+}
+function ranksCard(){
+  const R = muscleRanks(), gs = GRPS.filter(g => g !== "Adutores"), rs = gs.map(g => R[g].r).sort((a,b) => a-b), mid = rs[Math.floor(rs.length/2)];
+  const P = palette(), lightUI = P.sil[0] + P.sil[1] + P.sil[2] > 450, LT = {1:"#6b737d", 3:"#8592a5", 5:"#22a594"}, tone = r => lightUI && LT[r] || RANKS[r][1];
+  const colors = {}; gs.forEach(g => { const c = tone(R[g].r); if(c) colors[g] = c; });
+  const top = RANKS[mid], any = rs.some(r => r > 0);
+  const row = gs.slice().sort((a,b) => R[b].r - R[a].r || R[b].n - R[a].n).map(g => { const k = RANKS[R[g].r]; return `<div class="rk r${R[g].r}"><i style="${k[1] ? `background:${tone(R[g].r)}` : ""}"></i><span>${esc(g)}</span><b>${R[g].r ? k[0] : "–"}</b></div>`; }).join("");
+  return `<section class="card ranks"><div class="rkhead"><span class="sub">Muscle ranks</span><b class="rkbig" style="${top[1] ? `color:${tone(mid)}` : ""}">${any ? top[0] : "Unranked"}</b><p class="sub">${any ? "Your overall rank. Each muscle ranks up for every week, out of the last 8, that it got enough sets to grow." : "Give a muscle enough sets in a week and it starts ranking up. 8 weeks in a row makes it Platinum."}</p></div>
+    <div class="rkmap">${bodySVG({}, {colors, aria:"Muscle ranks body map", labels:false})}</div>
+    <div class="rkgrid">${row}</div>
+    <p class="sub rknote">Enough means 10+ sets a week for big muscles and 6+ for small ones.</p></section>`;
+}
+
 function levelCard(){
   const x = xpData(), recs = allRecordsCount();
   return `<button class="card lvlcard" data-a="push" data-k="records"><div class="row" style="flex-wrap:nowrap;gap:14px"><div class="lvlb"><span>Nível</span><b>${x.lvl}</b></div><div class="grow"><b style="font-size:1.1rem">${esc(x.name)}</b><div class="sub">${fmt0(x.xp)} XP · faltam ${fmt0(x.need - x.into)} para o nível ${x.lvl+1}</div><i class="mb" style="margin-top:8px"><i style="width:${Math.round(x.into/x.need*100)}%;background:linear-gradient(90deg,#ffd60a,#ff9f0a)"></i></i></div></div><div class="row" style="margin-top:12px;gap:8px">${ico("crown")}<span class="sub grow"><b style="color:var(--ink)">${recs}</b> recordes pessoais</span><span class="sub">Sala de troféus</span>${ico("chev")}</div></button>`;
@@ -2341,7 +2362,7 @@ function bwNow(){ const B = S.body.slice().sort((a,b) => a.d < b.d ? -1 : 1), l 
 function heightTxt(){ const h = prof().h; if(!h) return ""; if(S.settings.unit === "lb"){ const inch = Math.round(h/2.54), ft = Math.floor(inch/12); return `${fmt0(h)} cm (${ft}'${inch%12}")`; } return fmt0(h)+" cm"; }
 function profTxt(){ const a = ageNow(), w = bwNow(); return [a ? a+" anos" : "", heightTxt(), w ? fmt(w)+" "+S.settings.unit : ""].filter(Boolean).join(" · "); }
 function profileComplete(){ return !!(ageNow() && prof().h && bwKg()); }
-function goalCalcNow(act, goal){ const a = ageNow(), p = prof(), w = bwKg(); if(!a || !p.h || !w) return null; return calcGoals({sex:p.sex || "m", age:a, h:p.h, w, act:+act || 1.55, goal:goal || "bulk"}); }
+function goalCalcNow(act, goal){ const a = ageNow(), p = prof(), w = bwKg(); if(!a || !p.h || !w) return null; return calcGoals({sex:p.sex || "m", age:a, h:p.h, w, act:+act || 1.55, goal:goal || "bulk", bt:p.btype || ""}); }
 function autoGoals(quiet){ const n = S.nutri; if(!n || !n.auto) return false; const c = goalCalcNow(n.act, n.goal); if(!c || (c.kcal === n.kcal && c.p === n.p && c.water === n.water)) return false; Object.assign(n, {kcal:c.kcal, p:c.p, c:c.c, f:c.f, water:c.water}); saveCore(true); if(!quiet) setTimeout(() => toast("Metas de dieta ajustadas para "+fmt0(c.kcal)+" kcal"), 900); return true; }
 function migrateProfile(){
   const o = S.nutri.prof || {}, p = prof();
@@ -2367,6 +2388,7 @@ function shProfile(){
     <label class="field"><span>Nascimento</span><input id="pf-b" type="date" value="${esc(p.birth||"")}" max="${dkey()}"></label>
     <label class="field"><span>Altura (cm)</span><input id="pf-h" inputmode="decimal" value="${esc(p.h ? fmt(p.h) : "")}" placeholder="Ex. 180"></label>
     <label class="field"><span>Peso atual (${unit})</span><input id="pf-w" inputmode="decimal" value="${esc(w ? fmt(w) : "")}"></label></div>
+    <label class="field"><span>Body type (optional)</span><select id="pf-bt"><option value="" ${!p.btype?"selected":""}>Rather not say</option><option value="ecto" ${p.btype==="ecto"?"selected":""}>Ectomorph · gains weight slowly</option><option value="meso" ${p.btype==="meso"?"selected":""}>Mesomorph · gains muscle easily</option><option value="endo" ${p.btype==="endo"?"selected":""}>Endomorph · gains fat easily</option></select><span style="font-size:.74rem">Adjusts your calorie surplus, protein and how the coach plans for you. Your weight trend still has the last word.</span></label>
     ${!p.birth && ageNow() ? `<p class="sub" style="font-size:.8rem;margin-top:-4px">Hoje está salvo ${ageNow()} anos. Com a data de nascimento a idade se atualiza sozinha.</p>` : ""}
     <p class="sub" style="font-size:.8rem">Esses dados ficam só na sua conta. Eles ajustam as metas de dieta, a hidratação e o que o coach sabe sobre você. Mudar o peso aqui registra uma pesagem de hoje.</p>
     <button class="btn w full" data-a="profSave" data-v="${esc(s.ret||"")}" style="min-height:52px">Salvar perfil</button>`;
@@ -2380,7 +2402,7 @@ Object.assign(ACT, {
   profSheet(b){ openSheet({k:"profile", ret:b && b.dataset && b.dataset.v || ""}); },
   profSave(b){
     const p = prof(), unit = S.settings.unit, h = num($("pf-h").value), w = num($("pf-w").value), birth = $("pf-b").value;
-    S.name = $("pf-n").value.trim(); p.sex = $("pf-s").value;
+    S.name = $("pf-n").value.trim(); p.sex = $("pf-s").value; p.btype = $("pf-bt").value;
     if(birth){ p.birth = birth; p.age = null; p.ageAt = null; }
     if(h){ if(h < 100 || h > 250){ toast("Altura em centímetros, ex. 180"); return; } p.h = h; }
     if(w){ const cur = bwNow(); if(w < 30 || w > 700){ toast("Coloque um peso válido"); return; } if(cur == null || Math.abs(cur - w) > .05){ const d = dkey(); S.body = S.body.filter(x => x.d !== d); S.body.push({d, w, u:unit}); } }
@@ -2422,7 +2444,7 @@ function confetti(){
 }
 
 /* ===================== v8: idioma, local e unidades duplas ===================== */
-const LANG = () => (S.settings && S.settings.lang) || "pt";
+const LANG = () => "en";
 const PT_ARR = {D:DAYS.slice(), DL:DAYSL.slice(), M:MONTHS.slice()};
 const EN_ARR = {D:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], DL:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], M:["January","February","March","April","May","June","July","August","September","October","November","December"]};
 function applyLangArrays(){ const A = LANG() === "en" ? EN_ARR : PT_ARR; DAYS.splice(0, 7, ...A.D); DAYSL.splice(0, 7, ...A.DL); MONTHS.splice(0, 12, ...A.M); document.documentElement.lang = LANG() === "en" ? "en" : "pt-BR"; }
@@ -2449,7 +2471,7 @@ const EN = {"Português":"Português","English":"English","Sim":"Yes","Não":"No
 let I18N = lsGet("carga.i18n", {}) || {}, trMiss = new Set(), trTried = new Set(), trBusy = false, trTimer = null, trSaveT = null;
 const PTRX = /[ãõçáéíóúâêôàÃÕÇÁÉÍÓÚÂÊÔ]|\b(de|do|da|dos|das|para|com|sem|seu|sua|seus|suas|você|não|mais|por|em|no|na|um|uma|os|as|ao|à|é|e|ou|que|treino|semana|dias|dia|séries|exercício|refeição|meta|peso|músculos?|programa|hoje|ontem|faltam|toque|abrir|adicionar|registre|nenhum|nada)\b/i;
 function trKey(s){ const nums = []; const k = s.replace(/\d+(?:[.,]\d+)?/g, m => { nums.push(m); return "{n}"; }); return [k, nums]; }
-if(window.EN2) Object.assign(EN, window.EN2);
+if(window.EN2) Object.assign(EN, window.EN2, window.EN_PROG || {});
 let PT2EN = null;
 // A name inside a sentence: an exercise, a muscle group, a meal, or a list of them.
 function trName(x){
@@ -2514,4 +2536,5 @@ Object.assign(ACT, {
   connect();
 })();
 function fixProg(){ if(S.prog && !S.prog.start){ const ws = Object.values(W).map(w => w.start); S.prog.start = ws.length ? Math.min(...ws) : Date.now(); } }
+window.__cargaTr = s => trLookup(s, true);
 })();
