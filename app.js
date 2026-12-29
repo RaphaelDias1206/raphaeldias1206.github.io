@@ -65,8 +65,10 @@ function EX(id){
 }
 const ORSEX = () => (prof().sex === "f" ? "female" : "male");
 const ORHOST = "https://murillowelsi.github.io/openreps/media";
-function spr(id, f){ const L = LIB[id]; if(!L) return ""; if(L.o) return `background-image:url(or/${ORSEX()}/${L.o}.webp);background-size:contain;background-position:center`; if(!L.sp) return ""; const [a,c,r] = L.sp; return `background-image:url(s/${a}.webp);background-size:800% 600%;background-position:${((c*2+(f||0))/7*100).toFixed(3)}% ${(r/5*100).toFixed(3)}%`; }
-function sprVars(id){ const L = LIB[id]; if(!L) return ""; if(L.o){ const g = ORSEX(); return `background-image:url(${ORHOST}/${g}/small/${L.o}.webp),url(or/${g}/${L.o}.webp);background-size:contain,contain;background-position:center,center;--x0:center;--x1:center;--y:center`; } if(!L.sp) return ""; const [a,c,r] = L.sp; return `background-image:url(s/${a}.webp);background-size:800% 600%;--x0:${(c*2/7*100).toFixed(3)}%;--x1:${((c*2+1)/7*100).toFixed(3)}%;--y:${(r/5*100).toFixed(3)}%;background-position:var(--x0) var(--y)`; }
+function heroInner(id){ const L = LIB[id]; if(!L || !L.o) return ""; const g = ORSEX(); return `<i class="orsq" style="background-image:url(or/${g}.webp);${orPos(L.oi)}"></i><img class="oranim" src="${ORHOST}/${g}/small/${L.o}.webp" alt="" loading="lazy" onerror="this.remove()">`; }
+function orPos(i){ const c = i % 14, r = Math.floor(i / 14); return `background-size:1400% 1400%;background-position:${(c/13*100).toFixed(3)}% ${(r/13*100).toFixed(3)}%`; }
+function spr(id, f){ const L = LIB[id]; if(!L) return ""; if(L.o) return `background-image:url(or/${ORSEX()}.webp);${orPos(L.oi)}`; if(!L.sp) return ""; const [a,c,r] = L.sp; return `background-image:url(s/${a}.webp);background-size:800% 600%;background-position:${((c*2+(f||0))/7*100).toFixed(3)}% ${(r/5*100).toFixed(3)}%`; }
+function sprVars(id){ const L = LIB[id]; if(!L || L.o) return ""; if(!L.sp) return ""; const [a,c,r] = L.sp; return `background-image:url(s/${a}.webp);background-size:800% 600%;--x0:${(c*2/7*100).toFixed(3)}%;--x1:${((c*2+1)/7*100).toFixed(3)}%;--y:${(r/5*100).toFixed(3)}%;background-position:var(--x0) var(--y)`; }
 const art = ids => ids.filter(Boolean).slice(0,3).map(id => `<i class="ai spr" style="${spr(id,0)}"></i>`).join("");
 function photoSrc(id){ const p = S.photos[id]; if(!p) return null; return p.a ? "/_blob/"+p.a : (p.d || null); }
 function thumb(id, cls, tag, attrs){
@@ -790,7 +792,7 @@ function pageExercise(top){
   const id = top.v, e = EX(id), unit = S.settings.unit, H = sessions(id), ph = photoSrc(id), t = top.t || "sobre", fav = S.fav.includes(id);
   if(!DET && LIB[id]) loadDet().then(() => { const tp = ui.stack[ui.stack.length-1]; if(tp && tp.v === id) renderPage(); });
   const det = DET && DET[id];
-  const hero = e.img ? `<div class="hero spr ${e.fr===2?"anim":""}" role="img" aria-label="Ilustração de ${esc(e.name)}" style="${sprVars(e.img)}"></div>` : ph ? `<div class="hero" style="background:url('${esc(ph)}') center/cover"></div>` : "";
+  const hero = e.img ? `<div class="hero spr ${e.fr===2?"anim":""}" role="img" aria-label="Ilustração de ${esc(e.name)}" style="${sprVars(e.img)}">${heroInner(e.img)}</div>` : ph ? `<div class="hero" style="background:url('${esc(ph)}') center/cover"></div>` : "";
   const tabs = [["sobre","Sobre"],["hist","Histórico"],["prog","Progresso"]].map(([k,l]) => `<button class="${t===k?"on":""}" data-a="xtab" data-v="${k}">${l}</button>`).join("");
   let body = "";
   if(t === "sobre"){
@@ -1917,7 +1919,7 @@ function shFilter(){
 }
 function shXinfo(){
   const id = ui.sheet.id, e = EX(id), pk = ui.pick;
-  return shHead(e.name) + (e.img ? `<div class="hero2x spr ${e.fr===2?"anim":""}" style="${sprVars(e.img)}"></div>` : "") + `<div class="row" style="margin:10px 0">${chipsInfo(e)}</div>${muscleLegend(e)}
+  return shHead(e.name) + (e.img ? `<div class="hero2x spr ${e.fr===2?"anim":""}" style="${sprVars(e.img)}">${heroInner(e.img)}</div>` : "") + `<div class="row" style="margin:10px 0">${chipsInfo(e)}</div>${muscleLegend(e)}
     <div class="row" style="margin-top:14px"><button class="btn w grow" data-a="exopen" data-v="${esc(id)}">Ver detalhes</button>${pk && !pk.mode.includes("swap") ? `<button class="btn grow" data-a="xtapS" data-v="${esc(id)}">${pk.sel.includes(id) ? "Tirar da seleção" : "Selecionar"}</button>` : ""}</div>`;
 }
 function chipsInfo(e){ return [EQL[e.k]||"Outros", DIFF[e.d]||"", e.m === "c" ? "Composto" : "Isolado", e.u ? "Unilateral" : ""].filter(Boolean).map(t => `<span class="chip" style="font-size:.76rem;padding:5px 11px">${esc(t)}</span>`).join(""); }
@@ -1992,7 +1994,7 @@ function pageExercise(top){
   const tabs = [["sobre","Sobre"],["hist","Histórico"],["prog","Progresso"]].map(([k,l]) => `<button class="${t===k?"on":""}" data-a="xtab" data-v="${k}">${l}</button>`).join("");
   let body = "";
   if(t === "sobre"){
-    const hero = e.img ? `<div class="hero2x spr ${e.fr===2 && !ui.heroPause ? "anim" : ""}" role="img" aria-label="Ilustração de ${esc(e.name)}" style="${sprVars(e.img)}">${e.fr===2 ? `<button class="hpause" data-a="heroPause" aria-label="${ui.heroPause?"Animar":"Pausar"}">${ico(ui.heroPause?"play":"pause")}</button>` : ""}${e.sim ? `<span class="simtag">Similar exercise shown</span>` : ""}</div>` : ph ? `<div class="hero2x" style="background:#fff url('${esc(ph)}') center/cover"></div>` : "";
+    const hero = e.img ? `<div class="hero2x spr ${e.fr===2 && !ui.heroPause ? "anim" : ""}" role="img" aria-label="Ilustração de ${esc(e.name)}" style="${sprVars(e.img)}">${heroInner(e.img)}${e.fr===2 ? `<button class="hpause" data-a="heroPause" aria-label="${ui.heroPause?"Animar":"Pausar"}">${ico(ui.heroPause?"play":"pause")}</button>` : ""}${e.sim ? `<span class="simtag">Similar exercise shown</span>` : ""}</div>` : ph ? `<div class="hero2x" style="background:#fff url('${esc(ph)}') center/cover"></div>` : "";
     const english = det && !tr && LIB[id] && LANG() !== "en";
     if(english) setTimeout(() => autoExTr(id), 0);
     const acts = `<div class="xacts"><button class="chip ${fav?"on":""}" data-a="fav" data-v="${esc(id)}">${ico(fav?"bmf":"bm")} Favoritos</button><a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent((e.en||e.name)+" exercise form")}" target="_blank" rel="noopener">${ico("yt")} YouTube</a><button class="chip" data-a="xshare" data-v="${esc(id)}">${ico("share")} Compartilhar</button><button class="chip" data-a="howlog" data-v="${esc(id)}">${ico("info")} Como registrar</button>${english ? `<button class="chip" data-a="xtr" data-v="${esc(id)}">${ico("globe")} Traduzir</button>` : ""}<button class="chip" data-a="folderAdd" data-v="${esc(id)}">${ico("folder")} Pasta</button></div>`;
