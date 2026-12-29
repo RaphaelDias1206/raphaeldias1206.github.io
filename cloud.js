@@ -2,7 +2,7 @@
    It offers the same small interface the app uses inside Claude: db.doc(path).get/set/delete and db.collection(path).get. */
 (function(){
   const cfg = window.CARGA_CLOUD || {};
-  const SB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+  const SB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js";
   const T = "docs";
   let client = null, loading = null;
   const inClaude = () => !!(window.claude && typeof window.claude.use === "function");
