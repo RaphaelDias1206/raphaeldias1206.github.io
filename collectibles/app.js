@@ -439,9 +439,28 @@ const item=(i,n,c)=>({f:byId.get(String(i||''))||null,name:String(n||'').slice(0
 
 const pk=x=>x.f?.id||x.code||x.name;
 async function price(x){const k=pk(x);if(PR.get(k)?.busy||PR.get(k)?.r)return;PR.set(k,{busy:1});drawScan1();
- try{PR.set(k,{r:cleanP(await priceWeb(x))})}catch(e){PR.set(k,{e:WHY[e?.code]||'A pesquisa não respondeu. Tente de novo.'})}drawScan1()}
+ try{PR.set(k,{r:SITE?await priceSite(x,k):cleanP(await priceWeb(x))})}catch(e){PR.set(k,{e:SITE?navigator.onLine===false?'Você está sem internet.':'O preço não carregou.':WHY[e?.code]||'A pesquisa não respondeu. Tente de novo.'})}drawScan1()}
+/* preço médio no site: uma consulta por figura aberta, guardada por um dia neste aparelho. Só o código ou o nome da figura sai daqui */
+async function brickem(name,args){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch('https://brickem-mcp-server.vercel.app/mcp',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})});if(!r.ok)throw Error('http');
+  const b=await r.text(),j=JSON.parse(b.startsWith('{')?b:/^data: (.+)$/m.exec(b)[1]);if(j.error||j.result?.isError)throw Error('rpc');return String(j.result?.content?.[0]?.text||'')}finally{clearTimeout(t)}}
+const money=s=>num(String(s).replace(/,/g,''));
+function readPrice(t){const q=w=>{const m=new RegExp('^'+w+' prices[^$\\n]*\\$([\\d.,]+) avg(?:[^$\\n]*\\$([\\d.,]+) - \\$([\\d.,]+))?','m').exec(t);return m&&money(m[1])?{med:money(m[1]),min:money(m[2]??''),max:money(m[3]??'')}:null};
+ const id=/^BrickLink ID: (\S+)/m.exec(t)?.[1]||'';return id?{id:id.toLowerCase(),only:/without (?:stand|accessor)|minifigure only/i.test(t),nw:q('New'),us:q('Used')}:null}
+async function priceSite(x,k){
+ const C=ls.get('pc3-pr')||{},c=C[k];if(c&&Date.now()-c.t<864e5)return c.r;
+ let r=null;if(x.code){r=readPrice(await brickem('lookup_minifigure',{query:x.code}));if(r&&r.id!==x.code.toLowerCase())r=null}
+ if(!r){const nm=x.f?coreName(x.f.name):x.name.split(',')[0],ser=x.f?EN(byP.get(pkey(x.f))||{name:x.f.series}):x.name.split(',').slice(1).join(' ');
+  for(const q of[nm+' '+ser,nm]){const L=[...(await brickem('search_minifigures',{query:q.trim().slice(0,190),theme:x.f?'collectible minifigures':undefined})).matchAll(/^(\S+) - (.+?) \[/gm)].map(m=>({id:m[1],name:m[2]}));
+   const w=words(nm),ok=x.f?L.find(y=>fromBrick(y).f?.id===x.f.id):L.find(y=>{const z=new Set(words(y.name));return w.length&&w.every(v=>z.has(v))});if(ok){r=readPrice(await brickem('lookup_minifigure',{query:ok.id}));break}}}
+ r=r||{id:'',nw:null,us:null};const e=Object.entries(C).sort((p,q)=>q[1].t-p[1].t).slice(0,80);ls.set('pc3-pr',{...Object.fromEntries(e),[k]:{t:Date.now(),r}});return r}
+/* nova, usada como nova e usada. Ninguém publica a média da usada como nova: aqui ela é o meio entre as outras duas */
+let CND=ls.get('pc3-cnd');if(!['nw','ln','us'].includes(CND))CND='nw';
+const CN=[['nw','Nova'],['ln','Usada como nova'],['us','Usada']];
+const tiers=r=>({nw:r.nw,us:r.us,ln:r.nw&&r.us?{med:Math.round((r.nw.med+r.us.med)*50)/100,est:1}:null});
+const ebCnd=(x,c)=>{const q=(x.f?query(x.f):'lego '+(x.code||x.name))+(c==='ln'?' (complete,mint,excellent,"like new")':'');return ebNow(q)+'&LH_ItemCondition='+(c==='nw'?'1000':'3000')};
 function cleanP(r){const q=v=>v&&num(v.med)!=null?{n:num(v.n)||0,min:num(v.min),med:num(v.med)}:null;return{n:num(r?.n)||0,nw:q(r?.nw),us:q(r?.us),all:q(r?.all),sure:!!r?.sure,best:r?.best&&host(r.best.u)?{t:String(r.best.t),u:r.best.u,c:num(r.best.c)}:null}}
-const canPrice=()=>!!web;
+const canPrice=()=>SITE||!!web;
 const blUrl=x=>{const b=x.f?blId(x.f):'',e=encodeURIComponent;return b?`https://www.bricklink.com/v2/catalog/catalogitem.page?S=${b}#T=P`:x.code?`https://www.bricklink.com/v2/catalog/catalogitem.page?M=${e(x.code)}#T=P`:'https://www.bricklink.com/v2/search.page?q='+e(x.f?coreName(x.f.name):x.name)};
 const soldUrl=x=>'https://www.ebay.com/sch/i.html?_sacat=183447&LH_Sold=1&LH_Complete=1&_nkw='+encodeURIComponent(x.f?query(x.f):'lego '+(x.code||x.name));
 
@@ -454,8 +473,8 @@ async function scan(file){
  if(!SITE&&(!it.length||it[0].score<.55)){say(it.length?'Ficou em dúvida. O Claude está conferindo.':'O Claude está olhando a foto. Leva até um minuto.');
   try{const c=await askClaude(b,SC.many);if(c.length){const ids=new Set(c.map(pk));it=SC.many?c:[...c,...it.filter(x=>!ids.has(pk(x)))].slice(0,7);src=src&&!SC.many?'Claude e Brickognize':'Claude'}}catch(e){if(!it.length)why=photoMsg[e?.code]||'O Claude não conseguiu ler a foto. Tente de novo.'}}
  if(my!==scanN)return;SC.busy=false;SC.items=it;SC.src=src;
- say(it.length?SC.many?'':'Confira se é esta. Se não for, toque em uma parecida.':why||'Não achei uma minifigura nessa foto. Chegue mais perto e use fundo liso.');drawScan();
- if(it.length&&!SC.many){remember(it[0]);if(canPrice())price(it[0])}}
+ say(it.length?SC.many||it[0].score>=.75?'':'Não tenho certeza. Se não for esta, toque em uma parecida.':why||'Não achei uma minifigura nessa foto. Chegue mais perto e use fundo liso.');drawScan();
+ if(it.length&&!SC.many){scrollTo(0,0);remember(it[0]);if(canPrice())price(it[0])}}
 function remember(x){const e={i:x.f?.id||'',n:x.f?.name||x.name,c:x.code||'',t:Date.now()};hist=[e,...hist.filter(h=>(h.i||h.c||h.n)!==(e.i||e.c||e.n))].slice(0,40);if(db)push('scans',()=>db.doc('cfg/scans').set({l:hist}));else ls.set('pc3-scans',hist)}
 const extId=x=>'bl-'+(x.code||plain(x.name).replace(/[^a-z0-9]+/g,'-').slice(0,40)).toLowerCase(),xid=x=>x.f?.id||extId(x);
 function setScan(x,s){const id=xid(x);if(x.f||doc(id).status)return mark(id,s);put(id,{name:x.name||'Minifig sem nome',series:'Fora do catálogo',status:s,qty:1,...(x.code?{code:x.code}:{})})}
@@ -464,33 +483,36 @@ const sPic=x=>x.f?pic(thumb(x.f),doc(x.f.id).img,x.f.name):pic(x.img||'',doc(ext
 const sBtns=(x,i)=>{const s=st(xid(x));return`<button data-sm="want" data-i="${i}" class="${s==='want'?'on':''}" aria-pressed="${s==='want'}">Quero</button><button data-sm="have" data-i="${i}" class="${s==='have'?'on':''}" aria-pressed="${s==='have'}">${s==='have'?'Tenho':'Já tenho'}</button>`};
 function priceBox(x,i,small){
  const p=PR.get(pk(x)),links=`<p class="sm"><a href="${esc(blUrl(x))}" target="_blank" rel="noopener">Média de venda no BrickLink</a>, <a href="${esc(soldUrl(x))}" target="_blank" rel="noopener">vendidas no eBay</a></p>`;
- if(p?.busy)return'<p class="sm mute">Pesquisando o preço.</p>'+(small?'':links);
- if(p?.r){const r=p.r;if(!r.n)return'<p class="sm">Não achei esta figura à venda agora.</p>'+links;
-  if(small)return`<p><b style="color:var(--blue)">${usd(r.all.med)}</b> <span class="sm mute">no meio de ${r.n} anúncios</span></p>`;
-  const t=(n,v)=>`<div><span class="sm mute">${n}</span>${v?`<strong>${usd(v.med)}</strong><span class="sm mute">desde ${usd(v.min)}, ${v.n} anúncio${v.n>1?'s':''}</span>`:'<strong class="mute">Sem anúncio</strong>'}</div>`;
-  return`<div class="prc">${t('Nova',r.nw)}${t('Usada',r.us)}</div><p class="sm mute">Valor aproximado da web, com frete e imposto de Irvine. Pode estar desatualizado.${r.sure?'':' Poucos anúncios citam a série, confira a versão.'}</p>${r.best?`<p><a href="${esc(r.best.u)}" target="_blank" rel="noopener">Mais barata encontrada, ${usd(r.best.c)}</a></p>`:''}${links}`}
- if(small)return canPrice()?`<button class="x" data-sp="${i}">Ver preço</button>`:`<p class="sm"><a href="${esc(blUrl(x))}" target="_blank" rel="noopener">Preço no BrickLink</a></p>`;
- return(p?.e?`<p class="sm bad">${esc(p.e)}</p>`:'')+(canPrice()?`<button data-sp="${i}">${p?.e?'Tentar de novo':'Ver preço'}</button>`:`<p class="sm mute">${SITE?'Veja os preços de agora nos links abaixo.':'Abra no Claude para ver o preço aqui.'}</p>`)+links}
+ if(small){if(p?.busy)return'<p class="sm mute">Pesquisando o preço.</p>';
+  if(p?.r)return p.r.n?`<p><b style="color:var(--blue)">${usd(p.r.all.med)}</b> <span class="sm mute">no meio de ${p.r.n} anúncios</span></p>`:'<p class="sm">Não achei esta figura à venda agora.</p>'+links;
+  return canPrice()?`<button class="x" data-sp="${i}">Ver preço</button>`:`<p class="sm"><a href="${esc(blUrl(x))}" target="_blank" rel="noopener">Preço no BrickLink</a></p>`}
+ const T=p?.r?tiers(p.r):{},c=T[CND]?CND:CN.find(y=>T[y[0]])?.[0]||CND,v=T[c],n2=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const now=p?.busy?'<div class="now wait" role="status" aria-label="Buscando o preço"><strong></strong></div>':v?`<div class="now"><strong><small>US$</small>${n2(v.med)}</strong><span class="sm mute">${v.est?'Estimativa, no meio entre a nova e a usada':v.max!=null&&v.min!=null?`Média. Vai de ${usd(v.min)} a ${usd(v.max)}`:v.n?`No meio de ${v.n} anúncio${v.n>1?'s':''}, desde ${usd(v.min)}`:'Preço médio'}</span></div>`
+  :`<div class="now"><strong class="mute">${p?.e?'Sem preço agora':p?.r?'Sem preço médio ainda':'Preço'}</strong><span class="sm ${p?.e?'bad':'mute'}">${p?.e?esc(p.e):p?.r?'Veja o que está à venda nos links abaixo.':canPrice()?'':'Abra no Claude para ver o preço aqui.'}</span>${p?.e||(!p&&canPrice())?` <button class="x" data-sp="${i}">${p?.e?'Tentar de novo':'Ver preço'}</button>`:''}</div>`;
+ const seg=`<div class="cnd" role="group" aria-label="Condição">${CN.map(([k,n])=>`<button data-cnd="${k}" class="${k===c&&v?'on':''}" aria-pressed="${k===c&&!!v}" ${T[k]?'':'disabled'}><span>${n}</span><b>${T[k]?'$'+n2(T[k].med):'–'}</b></button>`).join('')}</div>`;
+ const src=p?.r&&v?SITE?`<p class="sm mute">${p.r.only?'Só a figura, sem base e acessórios. Completa costuma custar mais. ':''}Sem frete nem imposto. Dados do <a href="${esc(blUrl(x))}" target="_blank" rel="noopener">BrickLink</a> pelo <a href="https://brickem.io/" target="_blank" rel="noopener">brick'em</a>.</p>`:`<p class="sm mute">Valor aproximado da web, com frete e imposto de Irvine. Pode estar desatualizado.${p.r.sure?'':' Poucos anúncios citam a série, confira a versão.'}</p>`:'';
+ const sell=SITE?`<a class="btn wide" href="${esc(ebCnd(x,c))}" target="_blank" rel="noopener">${{nw:'Ver novas à venda no eBay',ln:'Ver usadas completas no eBay',us:'Ver usadas à venda no eBay'}[c]}</a>`:x.f?`<button class="wide" data-live="${esc(x.f.id)}">Buscar ofertas à venda</button>`:'';
+ return now+seg+`<div class="act">${sBtns(x,i)}${sell}</div>`+src+(p?.r?.best?`<p class="sm"><a href="${esc(p.r.best.u)}" target="_blank" rel="noopener">Mais barata encontrada, ${usd(p.r.best.c)}</a></p>`:'')+(SITE&&v?'':links)}
 function drawScan1(){if(view!=='scan')return;
  const I=SC.items;if(!I.length){$('sRes').innerHTML='';return}
  if(SC.many){const nh=I.filter(x=>st(xid(x))!=='have').length,ps=I.map(x=>PR.get(pk(x))?.r?.all?.med).filter(v=>v!=null),sum=ps.reduce((a,b)=>a+b,0);
   $('sRes').innerHTML=`<div class="stat"><p class="mute sm">Na foto</p><p class="big">${I.length} figura${I.length>1?'s':''}</p><p>${nh} que você não tem</p></div>${canPrice()?`<p style="margin-top:12px"><button id="sAll">Ver preço de todas</button></p>`:''}${ps.length?`<p style="margin-top:12px"><b>${usd(sum)}</b> se comprar ${ps.length===1?'uma avulsa':ps.length+' avulsas'}. O lote só compensa abaixo disso.</p>`:''}`+I.map((x,i)=>`<article class="sRow">${sPic(x)}<div><h3><b>${esc(x.f?.name||x.name)}</b></h3><p class="sm mute">${esc(x.f?serName(x.f.series):'Fora do catálogo')}, ${sure(x.score).toLowerCase()}</p>${priceBox(x,i,1)}</div><div class="two">${sBtns(x,i)}</div></article>`).join('');watchPics($('sRes'));return}
  const x=I[SC.pick];
- $('sRes').innerHTML=`<article class="sTop">${sPic(x)}<div><span class="lab ${x.score>=.75?'have':''}">${sure(x.score)}</span><h2>${esc(x.f?.name||x.name)}</h2><p class="mute">${esc(x.f?[serName(x.f.series),x.f.year||''].filter(Boolean).join(', '):'Fora do catálogo'+(x.code?', código '+x.code:''))}</p><div class="row two" style="margin-top:12px">${sBtns(x,SC.pick)}<button data-so="${SC.pick}">Abrir</button></div></div><div class="sPr">${x.f?`<button class="go" data-live="${esc(x.f.id)}" style="width:100%;margin-bottom:12px">Buscar ofertas à venda</button>`:''}${priceBox(x,SC.pick)}</div></article>`+(I.length>1?`<h3 style="margin-top:24px"><b>Parecidas</b></h3><div class="sAlt">${I.map((y,i)=>i===SC.pick?'':`<button data-alt="${i}" aria-label="Escolher ${esc(y.f?.name||y.name)}">${sPic(y)}<span class="sm">${esc(y.f?.name||y.name)}</span><span class="sm mute">${esc(y.f?serName(y.f.series):y.code||'')}</span></button>`).join('')}</div>`:'')+`<p class="sm mute" style="margin-top:14px">Identificada por ${esc(SC.src)}.</p>`;watchPics($('sRes'))}
+ $('sRes').innerHTML=`<article class="sTop">${sPic(x)}<div><span class="lab ${x.score>=.75?'have':''}">${sure(x.score)}</span><h2>${esc(x.f?.name||x.name)}</h2><p class="mute">${esc(x.f?[serName(x.f.series),x.f.year||''].filter(Boolean).join(', '):'Fora do catálogo'+(x.code?', código '+x.code:''))}</p><button class="x" data-so="${SC.pick}">Ver peças e detalhes</button></div><div class="sPr two">${priceBox(x,SC.pick)}</div></article>`+(I.length>1?`<h3 style="margin-top:24px"><b>Parecidas</b></h3><div class="sAlt">${I.map((y,i)=>i===SC.pick?'':`<button data-alt="${i}" aria-label="Escolher ${esc(y.f?.name||y.name)}">${sPic(y)}<span class="sm">${esc(y.f?.name||y.name)}</span><span class="sm mute">${esc(y.f?serName(y.f.series):y.code||'')}</span></button>`).join('')}</div>`:'')+`<p class="sm mute" style="margin-top:14px">Identificada por ${esc(SC.src)}.</p>`;watchPics($('sRes'))}
 function drawLink(){$('sLk').textContent=SITE?'':'O Claude identifica a foto e usa um pouco do seu limite.'}
 function drawScan(){
  head('Escanear');for(const b of $('sMode').children){const o=(b.dataset.n==='1')===SC.many;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)}
- $('sV').classList.toggle('busy',!!SC.busy);$('sV').classList.toggle('done',!!SC.items.length);$('sImg').hidden=!SC.url;if(SC.url)$('sImg').src=SC.url;$('sHint').hidden=!!SC.url;$('sHint').textContent=SC.many?'Separe as figuras e fotografe todas de frente':'Uma figura de frente, em fundo liso';
+ $('sV').classList.toggle('busy',!!SC.busy);$('sV').classList.toggle('done',!!SC.items.length);$('sTp').classList.toggle('got',!!SC.items.length&&!SC.many&&!!SC.url);$('sImg').hidden=!SC.url;if(SC.url)$('sImg').src=SC.url;$('sHint').hidden=!!SC.url;$('sHint').textContent=SC.many?'Separe as figuras e fotografe todas de frente':'Uma figura de frente, em fundo liso';
  $('sCam').hidden=!MOB;$('sCam').textContent=SC.items.length?'Tirar outra':'Tirar foto';$('sGal').textContent=MOB?'Galeria':'Escolher foto';$('sGal').classList.toggle('go',!MOB);
  $('sHH').hidden=!hist.length;$('sH').innerHTML=hist.slice(0,18).map((h,i)=>{const x=item(h.i,h.n,h.c);return`<button data-h="${i}" aria-label="Abrir ${esc(x.f?.name||x.name)}">${sPic(x)}<span class="sm">${esc(x.f?.name||x.name)}</span></button>`}).join('');watchPics($('sH'));drawLink();drawScan1()}
 $('sMode').onclick=e=>{const n=e.target.dataset.n;if(n===undefined||(n==='1')===SC.many)return;scanN++;if(SC.url)URL.revokeObjectURL(SC.url);SC={many:n==='1',items:[],pick:0,url:'',src:''};$('sT').textContent='';drawScan()};
 $('sCam').onclick=()=>$('sF1').click();$('sGal').onclick=()=>$('sF2').click();
 for(const i of['sF1','sF2'])$(i).onchange=e=>{const f=e.target.files[0];e.target.value='';scan(f)};
 $('sV').ondragover=e=>e.preventDefault();$('sV').ondrop=e=>{e.preventDefault();scan([...e.dataTransfer.files].find(f=>f.type.startsWith('image/')))};
-$('sRes').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.live)return goRun('fig:'+d.live);
+$('sRes').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.live)return goRun('fig:'+d.live);if(d.cnd){CND=d.cnd;ls.set('pc3-cnd',CND);drawScan1();$('sRes').querySelector(`[data-cnd="${CND}"]`)?.focus({preventScroll:true});return}
  if(d.sm){setScan(SC.items[+d.i],d.sm);return drawScan1()}
  if(d.sp)return price(SC.items[+d.sp]);
- if(d.alt){SC.pick=+d.alt;const x=SC.items[SC.pick];remember(x);drawScan1();if(canPrice())price(x);return}
+ if(d.alt){SC.pick=+d.alt;scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});const x=SC.items[SC.pick];remember(x);drawScan1();if(canPrice())price(x);return}
  if(d.so){const x=SC.items[+d.so],id=xid(x);if(!x.f&&!doc(id).status)temp.set(id,{name:x.name,series:'Fora do catálogo',code:x.code});return openFig(id)}
  if(b.id==='sAll'){b.disabled=true;const my=scanN;for(const x of SC.items){if(my!==scanN)return;const k=pk(x);if(PR.get(k)?.e)PR.delete(k);await price(x)}}};
 $('sH').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=hist[+b.dataset.h],x={...item(h.i,h.n,h.c),score:1};scanN++;if(SC.url)URL.revokeObjectURL(SC.url);SC={many:false,items:[x],pick:0,url:'',src:'escaneamento anterior'};$('sT').textContent='';drawScan();scrollTo(0,0);if(canPrice())price(x)};
@@ -575,7 +597,7 @@ async function boot(s){
  CAT.forEach(prep);byId=new Map(CAT.map(f=>[f.id,f]));late2();group();if(s?.sel)SEL=s.sel;if(s?.view){$('q').value=s.q||'';folder=byP.has(s.folder)?s.folder:'';back=s.back||'cat';own=s.own||'';from=s.from||'cat'}
  if(s?.view==='fig'&&(byId.has(s.cur)||figs.has(s.cur)))openFig(s.cur),from=s.from||'cat';else show(s?.view&&s.view!=='fig'?s.view:'cat');
  fromHash();deskInit()}
-if(SITE){$('sMode').hidden=true;$('hInfoS').textContent='No site, a aba Preços abre o eBay já ordenado do menor para o maior preço com frete. A busca que confere cada anúncio fica no Project Collectibles dentro do Claude.';$('sPriv').innerHTML='A foto vai para o <a href="https://brickognize.com/" target="_blank" rel="noopener">Brickognize</a>, serviço gratuito que pode guardar e usar a imagem. Não fotografe pessoas nem documentos.';navigator.storage?.persist?.().catch(()=>{});navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+if(SITE){$('sMode').hidden=true;$('hInfoS').textContent='No site, a aba Preços abre o eBay já ordenado do menor para o maior preço com frete. A busca que confere cada anúncio fica no Project Collectibles dentro do Claude.';$('sPriv').innerHTML='A foto vai para o <a href="https://brickognize.com/" target="_blank" rel="noopener">Brickognize</a>, serviço gratuito que pode guardar e usar a imagem. Não fotografe pessoas nem documentos. Para o preço, só o código ou o nome da figura é enviado.';navigator.storage?.persist?.().catch(()=>{});navigator.serviceWorker?.register('sw.js').catch(()=>{})}
 const hot=window.claude?.hot;hot?.snapshot?.(state);hot?.ready?hot.ready(boot):boot(hot?.data);
 (async()=>{const d=await window.claude?.use?.('db')||null;if(!d){figs=new Map(ls.get('pc2-figs')||[]);if(CAT.length)redraw();return}
  const w=setTimeout(()=>$('save').textContent='A coleção ainda não carregou. Confira sua conexão.',10000);let first=true;
