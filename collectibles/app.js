@@ -409,8 +409,9 @@ let SC={many:false,items:[],pick:0,url:'',src:''},hist=[],room=null,scanN=0;cons
 const photoMsg={not_granted:'Você não autorizou o Claude nesta página.',rate_limited:'Limite de uso do Claude atingido. Tente mais tarde.',image_rejected:'Não consegui ler essa foto. Tente outra.',session_expired:'Entre de novo na sua conta do Claude.'};
 // O Brickognize devolve o nome do BrickLink. Aqui ele vira a figura do catálogo.
 
+const CODE=/^[a-z]{2,12}(?:\d+[a-z]?(?:-\d+)?|-\d+)$/i;
 function fromBrick(x){
- const name=String(x.name||'').replace(/\s*\((?:minifigure only|complete set)[^)]*\)/ig,'').slice(0,140),code=/^[a-z]{2,10}\d+[a-z]?$/i.test(x.id||'')?x.id:'',t=' '+plain(name)+' ',out={f:null,name,code,score:Number(x.score)||0,img:okImg(x.img_url)||''};
+ const name=String(x.name||'').replace(/\s*\((?:minifigure only|complete set)[^)]*\)/ig,'').slice(0,140),code=CODE.test(x.id||'')?x.id:'',t=' '+plain(name)+' ',out={f:null,name,code,score:Number(x.score)||0,img:okImg(x.img_url)||''};
  if(!/\bseries\b|muppets|looney|team gb|deutscher|\bdfb\b|shrek|dungeons|disney 100/.test(t))return out;
  const ps=/deutscher/.test(t)?[byNum.get('71014')].filter(Boolean):refs(t,byNum);if(!ps.length)return out;
  const a=new Set(words(name.replace(/,[^,]*(series|muppets|looney|team gb|deutscher).*$/i,'')));let b=null,bs=0;
@@ -432,7 +433,7 @@ ${L.map((f,i)=>i+'|'+f.name+'|'+f.series).join('\n')}`,{images:[blob]});
 
 
 
-const item=(i,n,c)=>({f:byId.get(String(i||''))||null,name:String(n||'').slice(0,140),code:/^[a-z]{2,10}\d+[a-z]?$/i.test(c||'')?c:'',score:0,img:''});
+const item=(i,n,c)=>({f:byId.get(String(i||''))||null,name:String(n||'').slice(0,140),code:CODE.test(c||'')?c:'',score:0,img:''});
 
 
 /* preço de uma figura: menor e mediana, nova e usada, já com frete e imposto */
@@ -450,8 +451,8 @@ function readPrice(t){const q=w=>{const m=new RegExp('^'+w+' prices[^$\\n]*\\$([
 async function priceSite(x,k){
  const C=ls.get('pc3-pr')||{},c=C[k];if(c&&Date.now()-c.t<864e5)return c.r;
  let r=null;if(x.code){r=readPrice(await brickem('lookup_minifigure',{query:x.code}));if(r&&r.id!==x.code.toLowerCase())r=null}
- if(!r){const nm=x.f?coreName(x.f.name):x.name.split(',')[0],ser=x.f?EN(byP.get(pkey(x.f))||{name:x.f.series}):x.name.split(',').slice(1).join(' ');
-  for(const q of[nm+' '+ser,nm]){const L=[...(await brickem('search_minifigures',{query:q.trim().slice(0,190),theme:x.f?'collectible minifigures':undefined})).matchAll(/^(\S+) - (.+?) \[/gm)].map(m=>({id:m[1],name:m[2]}));
+ if(!r){const nm=x.f?coreName(x.f.name):x.name.split(',')[0].trim();// a busca deles só acha o trecho exato do nome, por isso tenta do mais completo ao mais curto
+  for(const q of new Set([x.name,x.f?.sn?`${nm}, Series ${x.f.sn}`:'',nm,nm.split(/\s*[\/,]\s*/)[0]].filter(s=>s&&s.length>2))){const L=[...(await brickem('search_minifigures',{query:q.slice(0,190),...(x.f?{theme:'collectible minifigures'}:{})})).matchAll(/^(\S+) - (.+?) \[/gm)].map(m=>({id:m[1],name:m[2]}));
    const w=words(nm),ok=x.f?L.find(y=>fromBrick(y).f?.id===x.f.id):L.find(y=>{const z=new Set(words(y.name));return w.length&&w.every(v=>z.has(v))});if(ok){r=readPrice(await brickem('lookup_minifigure',{query:ok.id}));break}}}
  r=r||{id:'',nw:null,us:null};const e=Object.entries(C).sort((p,q)=>q[1].t-p[1].t).slice(0,80);ls.set('pc3-pr',{...Object.fromEntries(e),[k]:{t:Date.now(),r}});return r}
 /* nova, usada como nova e usada. Ninguém publica a média da usada como nova: aqui ela é o meio entre as outras duas */
@@ -461,7 +462,7 @@ const tiers=r=>({nw:r.nw,us:r.us,ln:r.nw&&r.us?{med:Math.round((r.nw.med+r.us.me
 const ebCnd=(x,c)=>{const q=(x.f?query(x.f):'lego '+(x.code||x.name))+(c==='ln'?' (complete,mint,excellent,"like new")':'');return ebNow(q)+'&LH_ItemCondition='+(c==='nw'?'1000':'3000')};
 function cleanP(r){const q=v=>v&&num(v.med)!=null?{n:num(v.n)||0,min:num(v.min),med:num(v.med)}:null;return{n:num(r?.n)||0,nw:q(r?.nw),us:q(r?.us),all:q(r?.all),sure:!!r?.sure,best:r?.best&&host(r.best.u)?{t:String(r.best.t),u:r.best.u,c:num(r.best.c)}:null}}
 const canPrice=()=>SITE||!!web;
-const blUrl=x=>{const b=x.f?blId(x.f):'',e=encodeURIComponent;return b?`https://www.bricklink.com/v2/catalog/catalogitem.page?S=${b}#T=P`:x.code?`https://www.bricklink.com/v2/catalog/catalogitem.page?M=${e(x.code)}#T=P`:'https://www.bricklink.com/v2/search.page?q='+e(x.f?coreName(x.f.name):x.name)};
+const blUrl=x=>{const b=x.f?blId(x.f):'',e=encodeURIComponent;return b?`https://www.bricklink.com/v2/catalog/catalogitem.page?S=${b}#T=P`:x.code?`https://www.bricklink.com/v2/catalog/catalogitem.page?${x.code.includes('-')?'S':'M'}=${e(x.code)}#T=P`:'https://www.bricklink.com/v2/search.page?q='+e(x.f?coreName(x.f.name):x.name)};
 const soldUrl=x=>'https://www.ebay.com/sch/i.html?_sacat=183447&LH_Sold=1&LH_Complete=1&_nkw='+encodeURIComponent(x.f?query(x.f):'lego '+(x.code||x.name));
 
 async function scan(file){
