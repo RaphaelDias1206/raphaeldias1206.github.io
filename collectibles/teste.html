@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>teste</title><pre id=o style="white-space:pre-wrap"></pre><script>
+const U='https://brickem-mcp-server.vercel.app/mcp',o=document.getElementById('o'),L=(t,x)=>o.textContent+=t+' '+(typeof x==='string'?x:JSON.stringify(x))+'\n\n';
+async function rpc(m,p){const t=performance.now();const r=await fetch(U,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:p})});const b=await r.text();return r.status+' '+r.headers.get('content-type')+' '+Math.round(performance.now()-t)+'ms '+b}
+(async()=>{for(const[n,m,p]of[['list','tools/list',{}],...['col138','col09-10','Judge, Series 9','col445','shrek'].map(q=>[q,'tools/call',{name:'lookup_minifigure',arguments:{query:q}}]),['search','tools/call',{name:'search_minifigures',arguments:{query:'Shrek Series'}}]])try{L(n,await rpc(m,p))}catch(e){L(n,'ERRO '+e.message)}L('FIM','')})()
+</script>
