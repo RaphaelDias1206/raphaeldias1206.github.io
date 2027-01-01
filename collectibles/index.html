@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Project Collectibles</title>
+<meta name="description" content="Coleção de minifiguras LEGO colecionáveis, com scanner por foto.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Collectibles">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1013);--ink:light-dark(#15171a,#f2f4f6);--mute:light-dark(#646b75,#a3abb5);--line:light-dark(#e6e8ec,#2a2e35);--soft:light-dark(#f2f3f5,#1b1f25);--card:light-dark(#fff,#171a20);--blue:light-dark(#1477e8,#3b93f7);--onb:#fff;--link:light-dark(#0f66cc,#7ab8ff);--grn:light-dark(#12803b,#4fd07f);--red:light-dark(#c9252b,#ff8b8b);--sh:0 6px 24px light-dark(#0f172a24,#000a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em}h3{font-size:15px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+a{color:var(--link)}[hidden]{display:none!important}img{max-width:100%}
+.in{max-width:1120px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:12px;padding:9px 14px;min-height:46px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--blue);margin:0}
+label{display:block;font-size:14px;font-weight:500;color:var(--mute)}label>input:not([type=checkbox]),label>select,label>textarea{margin-top:4px;font-weight:400;color:var(--ink)}label.ck{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:16px;color:var(--ink)}
+button,.btn{font:600 15px/1.2 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:0;background:var(--soft);color:var(--ink);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none}
+button:hover,.btn:hover{filter:brightness(.96)}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--blue);color:var(--onb)}button.on{background:var(--ink);color:var(--bg)}
+.x{min-height:36px;padding:4px 6px;font-size:14px;font-weight:500;background:none;color:var(--mute);text-decoration:underline}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.mute{color:var(--mute)}.sm{font-size:14px}.bad{color:var(--red)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.pic{background:#fff;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden;border-radius:12px;aspect-ratio:1;color:#646b75;font-size:13px;text-align:center}.pic img{width:100%;height:100%;object-fit:contain;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.chips.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--gut,16px));padding-inline:var(--gut,16px)}.chips.one::-webkit-scrollbar{display:none}.chips.one button{flex:none}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:36px;margin-top:8px}.bar2 p{margin:0}.bar2 .x{flex:none}
+.met{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:4px}.met i{display:block;height:100%;background:var(--grn);border-radius:3px}
+#tB{background:none;padding:8px 10px 8px 0;min-width:44px}#tB svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#nav button{position:relative}#nav .new::after{content:"";position:absolute;top:8px;left:calc(50% + 10px);width:10px;height:10px;border-radius:50%;background:var(--red)}
+.fh{display:grid;grid-template-columns:minmax(120px,38%) minmax(0,1fr);gap:16px;align-items:start}.fh h2{font-size:24px;line-height:1.15;overflow-wrap:anywhere}.fh p{margin:6px 0 0}.fa{margin-top:12px;gap:8px}.fa button{flex:1 1 100px}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}.top .in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:54px}
+.top h1{font-size:17px;font-weight:700;text-align:center}.top #tR{text-align:right}#gear{background:none;padding:10px}#gear.on{color:var(--blue)}#gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#note{background:light-dark(#e8f2ff,#14283f);padding-block:12px}#note .in{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}#note p{max-width:72ch}
+main{padding-top:18px}
+</style>
+<header class="top"><div class="in"><div><button id="tB" aria-label="Voltar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div><h1 id="tT">Project Collectibles</h1><div id="tR"><button id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div></div></header>
+<div id="note" role="status" hidden><div class="in"><p id="noteT"></p><button id="noteB" class="go" hidden></button></div></div>
+
+<main class="in">
+<style>
+#q{border-radius:999px;padding-left:20px}
+.seg{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-top:14px}.seg button{background:none;border-radius:0;padding:10px 2px;color:var(--mute);border-bottom:3px solid transparent}.seg button.on{background:none;color:var(--ink);border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chips button{border-radius:999px;min-height:40px;padding:8px 16px;font-size:14px}
+.pastas{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:26px 14px;margin-top:28px}
+.pasta{--c:#ffcd1c;--t:#17191c;position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px 8px 8px;border-radius:4px 18px 18px 18px;color:var(--t);background:radial-gradient(circle,#ffffff40 0 3.5px,transparent 4px) 0 0/18px 18px,var(--c);text-align:center}
+.pasta::before{content:"";position:absolute;left:0;top:-13px;width:44%;height:14px;border-radius:12px 12px 0 0;background:var(--c)}
+.pasta.c1{--c:#1d6fe0;--t:#fff}.pasta.c2{--c:#df2730;--t:#fff}.pasta.c3{--c:#d63d78;--t:#fff}.pasta.c4{--c:#1b8a41;--t:#fff}
+.pasta strong{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.15;min-height:0;flex:1;display:grid;place-items:center;overflow-wrap:anywhere}
+.pasta small{font-size:13px;font-weight:500;margin-top:-5px;line-height:1.1}.pasta.off{filter:grayscale(1);opacity:.6}.card.skip .pic{opacity:.45}
+.pasta .box{background:#fff;border-radius:14px;padding:6px 6px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;position:relative}.pasta .box .pic{border-radius:0;aspect-ratio:.8;font-size:0}
+.pasta .tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#fff;color:#15171a;border-radius:10px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 3px 12px #0003}.pasta .tag.ok{background:#1b8a41;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:20px 12px;margin-top:16px}
+.card{display:flex;flex-direction:column;gap:4px;position:relative}.card .pic{width:100%;min-height:0;padding:4px;cursor:pointer}.card h3{font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.card h3+p{margin-top:-2px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .lab{position:absolute;left:4px;top:4px;pointer-events:none}.lab{background:light-dark(#5d646e,#4a515b);color:#fff;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600}.lab.have{background:#12803b}.lab.inc{background:#a8480a}.lab.want{background:#c22d68}
+.card .two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto;padding-top:2px}.card .two button{min-height:44px;padding:0}.card .two svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.two [data-m=have].on{background:#12803b;color:#fff}.two [data-m=want].on{background:#c22d68;color:#fff}.card.have .pic{outline:2px solid var(--grn);outline-offset:-2px}
+@media(max-width:480px){.pastas{grid-template-columns:1fr 1fr;gap:24px 12px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}}
+</style>
+<section id="v-cat">
+  <div class="srch"><input id="q" autocomplete="off" aria-label="Buscar por nome, série ou número do set" placeholder="Nome, série ou set"></div>
+  <div class="chips one" id="own" role="group" aria-label="Mostrar"><button data-o="">Todas</button><button data-o="miss">Faltam</button><button data-o="have">Tenho</button><button data-o="want">Quero</button><button data-o="inc">Incompletas</button><button data-o="skip">Ignoradas</button></div>
+  <div class="bar2"><p class="mute sm" id="count" role="status"></p><button id="ord" class="x"></button></div><div class="met" id="met" hidden><i></i></div>
+  <div id="fold" hidden><h2 id="fT" hidden></h2><div class="chips one"><button id="fRun" class="go">Buscar preços</button><button id="fAll"></button><button id="fSkip"></button></div></div>
+  <div id="folders" class="pastas"></div><div id="grid" class="grid"></div>
+  <p style="margin-top:26px;text-align:center"><button id="more" hidden>Mostrar mais</button></p>
+</section>
+
+<style>.stat{display:inline-block;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px 26px;margin:6px 0 4px}.big{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.03em}.stat p:last-child{color:var(--grn);font-weight:600}</style>
+<section id="v-have" hidden>
+  <div class="stat"><p class="mute sm">Sua coleção</p><p class="big" id="hN"></p><p id="hS"></p></div>
+  <div class="runb" id="lk" style="margin-top:20px" hidden><h2 style="font-size:20px">Peças que faltam</h2><p id="lkT" style="margin:6px 0 12px"></p><div class="row"><button id="lkB">Copiar lista para o BrickLink</button><a class="btn" href="https://www.bricklink.com/v2/wanted/upload.page" target="_blank" rel="noopener">Abrir envio de lista</a><button id="lkS">Ver as figuras</button></div><p class="sm" id="lkM" role="status" style="margin-top:10px"></p></div>
+  <div class="pastas" id="prog"></div><h2 id="xT" style="margin-top:36px">Fora do catálogo</h2><div class="grid" id="hG"></div>
+  <p style="margin-top:30px"><button id="manual">Adicionar uma que não está no catálogo</button></p>
+</section>
+
+<section id="v-want" hidden><div class="row sp"><p class="mute" id="wS" role="status"></p><button class="go" id="wRun">Buscar preços da lista</button></div><div class="grid" id="wG"></div></section>
+
+<style>
+.runb{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:20px}.runb .go{font-size:19px;min-height:60px;width:100%;margin-top:14px;border-radius:16px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.src{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:6px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.of{display:grid;grid-template-columns:84px 56px minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.of.one{grid-template-columns:84px minmax(0,1fr) auto}
+.of .t{text-align:right;max-width:170px}.of strong{display:block;font-size:22px;font-weight:800;line-height:1.1;color:var(--blue);letter-spacing:-.02em}.of h3 a{color:var(--ink);font-weight:600}
+@media(max-width:640px){.two2{grid-template-columns:1fr}.of,.of.one{grid-template-columns:72px minmax(0,1fr)}.of .t{grid-column:2;text-align:left;max-width:none}.of .ref{display:none}.src{grid-template-columns:1fr auto}.src .s{grid-column:1/-1;grid-row:2}}
+.hS{margin:0 0 4px;gap:22px;overflow-x:auto;scrollbar-width:none}.hS button{white-space:nowrap;flex:none}#pkQ{margin-top:14px;border-radius:999px;padding-left:20px}
+#pkG{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 10px;margin-top:12px;max-height:372px;overflow-y:auto}#pkG button{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:6px 10px 6px 6px;min-height:64px;font-weight:600;line-height:1.25}#pkG .pic{width:52px;border-radius:8px;font-size:0}#pkG small{display:block;font-weight:400;font-size:13px}
+#pkG button.on{background:var(--blue);color:var(--onb)}#pkS:empty,#pkG:empty{display:none}@media(max-width:480px){.hS{gap:18px}#pkG{grid-template-columns:1fr;max-height:330px}}
+#form>p,#rT{margin-top:10px}#form+.go,#sum+.go{margin-top:12px}.runb #run{margin-top:12px}#rT:empty{display:none}.runb #run.lo{min-height:44px;font-size:15px;padding:8px 16px}
+#sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}#sum[hidden]{display:none}#sum b{display:block;font-size:18px;line-height:1.25}#sum span{display:block}
+#prS{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 8px;padding:0}#prS li{font-size:13px;color:var(--mute);padding-top:8px;border-top:4px solid var(--line);border-radius:2px}#prS li.on{color:var(--ink);font-weight:600;border-color:var(--blue)}#prS li.ok{border-color:var(--blue)}#prS li.on{animation:pu 1.4s ease-in-out infinite}@keyframes pu{50%{border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}}
+.hh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:18px}.hh p{margin:0}.hh select{width:auto;min-height:44px;padding:6px 10px;font-size:14px}#hF{margin-top:8px}
+.sec{display:flex;gap:10px;align-items:baseline;margin:22px 0 8px}.sec h2{font-size:19px;letter-spacing:-.01em}.sec span{color:var(--mute);font-size:14px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px;align-items:start}
+.d{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}.d .r{display:grid;grid-template-columns:minmax(0,1fr) 36px}.d a.g{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0 8px 8px;color:var(--ink);text-decoration:none;min-height:68px}
+.d .pic{width:52px;border-radius:9px;font-size:0}.d b.n{display:block;font-size:15px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.d .m{display:block;font-size:13px;color:var(--mute);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d .tt{color:var(--ink)}.d .p{text-align:right;white-space:nowrap;font-size:13px;color:var(--mute);line-height:1.3}.d .p strong{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.15}.d.gl .p strong{color:var(--grn)}
+.d .e{background:none;padding:0;min-height:68px;border-radius:0;color:var(--mute)}.d .e svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.d .e[aria-expanded=true] svg{transform:rotate(180deg)}
+.d .x2{border-top:1px solid var(--line);padding:12px;font-size:14px;display:grid;gap:8px}.d .x2[hidden]{display:none}.d .x2 p{margin:0}.d .x2 .row{margin-top:4px}.d .x2 .btn,.d .x2 button{min-height:44px;font-size:14px}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px;align-items:start}.sl .row{margin-top:8px;gap:8px}.sl .btn{min-height:44px;font-size:14px;padding:8px 12px}.sl b{display:block}
+.sk{height:70px;border-radius:14px;background:var(--soft)}.old{opacity:.72}.vs{margin-top:10px;max-width:72ch}
+</style>
+<section id="v-run" hidden>
+  <div class="runb">
+    <div id="sum" hidden><div><b id="sumT"></b><span class="sm mute" id="sumS"></span></div><button id="sumB">Trocar</button></div>
+    <div id="form"><div class="seg hS" id="hM" role="group" aria-label="O que buscar"><button data-m="all">Tudo</button><button data-m="ser">Séries</button><button data-m="fig">Figuras</button><button data-m="want">Quero</button></div>
+    <div id="pk" hidden><input id="pkQ" autocomplete="off"><div id="pkS" class="chips"></div><div id="pkG"></div></div>
+    <p class="sm mute" id="pkT"></p></div>
+    <button class="go" id="run" style="width:100%">Buscar agora</button>
+    <div id="prg" hidden><ol id="prS"></ol><div class="row sp"><p class="sm mute" id="prT" role="status"></p><button class="x" id="hStop">Parar</button></div></div>
+    <p class="sm" id="rT" role="status"></p>
+  </div>
+  <div id="hunt"></div>
+  <details style="margin-top:30px"><summary>Comprar figuras avulsas em poucas lojas do BrickLink</summary>
+  <div class="runb" style="margin-top:18px"><h2 style="font-size:20px">BrickLink compara as lojas por você</h2><p class="sm mute" style="margin:6px 0 12px">Ele importa a lista do que falta e sugere a combinação de lojas. Escolha uma série por vez, porque cada loja cobra um frete.</p>
+    <div class="row"><button id="blB"></button><a class="btn" href="https://www.bricklink.com/v2/wanted/upload.page" target="_blank" rel="noopener">Abrir envio de lista</a></div><p class="sm" id="blT" role="status" style="margin-top:10px"></p>
+    <p class="sm mute" style="margin-top:8px">Lá, escolha Upload BrickLink XML format, cole e confirme. Depois abra a <a href="https://www.bricklink.com/v2/wanted/buy.page" target="_blank" rel="noopener">página de compra</a>, filtre lojas dos Estados Unidos e use Auto-select. Confira o frete antes de pagar.</p></div>
+  </details>
+</section>
+
+<style>
+.sV{position:relative;max-width:520px;margin:16px auto 0;aspect-ratio:4/3;border-radius:22px;background:#15181d;color:#fff;display:grid;place-items:center;overflow:hidden;text-align:center}
+.sV::after{content:"";position:absolute;inset:20px;pointer-events:none;--b:#ffcd1c;background:linear-gradient(var(--b) 0 0) 0 0/34px 4px,linear-gradient(var(--b) 0 0) 0 0/4px 34px,linear-gradient(var(--b) 0 0) 100% 0/34px 4px,linear-gradient(var(--b) 0 0) 100% 0/4px 34px,linear-gradient(var(--b) 0 0) 0 100%/34px 4px,linear-gradient(var(--b) 0 0) 0 100%/4px 34px,linear-gradient(var(--b) 0 0) 100% 100%/34px 4px,linear-gradient(var(--b) 0 0) 100% 100%/4px 34px;background-repeat:no-repeat}
+.sV img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}.sV p{padding:0 48px;max-width:30ch}.sV.busy::before{content:"";position:absolute;z-index:1;left:20px;right:20px;height:3px;background:#ffcd1c;animation:sw 1.6s ease-in-out infinite alternate}@keyframes sw{from{top:22px}to{top:calc(100% - 25px)}}
+#sMode{justify-content:center}.sBt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:520px;margin:14px auto 0}.sV.done{max-width:240px}.sV.done::after{inset:12px}.sBt button{flex:1 1 130px;min-height:54px;font-size:17px}
+#v-scan .two .on[data-sm=have]{background:#12803b;color:#fff}#v-scan .two .on[data-sm=want]{background:#c22d68;color:#fff}
+.sTop{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:16px 20px;align-items:center;background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:18px;margin-top:22px}.sTop h2{font-size:23px;margin:8px 0 4px;overflow-wrap:anywhere}.sPr{grid-column:1/-1;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px;justify-items:start}
+.prc{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}.prc strong{display:block;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--blue)}.prc strong.mute{font-size:17px;color:var(--mute)}
+.sAlt{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px;margin-top:10px}.sAlt button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;background:none;padding:0;font-weight:500;text-align:left;overflow-wrap:anywhere}
+.sRow{display:grid;grid-template-columns:76px minmax(0,1fr) 190px;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.sRow .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.spr{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat}
+@media(max-width:640px){.sTop{grid-template-columns:112px minmax(0,1fr)}.sTop .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sTop .row button{padding:10px 6px}.sTop [data-so]{grid-column:1/-1}.sRow{grid-template-columns:72px minmax(0,1fr)}.sRow .two{grid-column:2}}
+</style>
+<section id="v-scan" hidden>
+  <div class="seg" id="sMode" role="group" aria-label="O que tem na foto"><button data-n="0">Uma figura</button><button data-n="1">Várias ou um lote</button></div>
+  <div class="sV" id="sV"><img id="sImg" alt="Foto escaneada" hidden><p id="sHint"></p></div>
+  <div class="sBt"><button class="go" id="sCam">Tirar foto</button><button id="sGal"></button><input type="file" id="sF1" accept="image/*" capture="environment" hidden><input type="file" id="sF2" accept="image/jpeg,image/png,image/webp" hidden></div>
+  <p id="sT" role="status" style="text-align:center;margin-top:14px"></p><p id="sLk" class="sm mute" style="text-align:center"></p>
+  <div id="sRes"></div>
+  <div id="sHH" hidden><h3 style="margin-top:34px"><b>Escaneadas antes</b></h3><div class="sAlt" id="sH"></div></div>
+  <p class="sm mute" id="sPriv" style="margin-top:26px">A foto vai só para o Claude, que compara com o catálogo CMF. Não fotografe pessoas nem documentos.</p>
+</section>
+
+<style>
+.det{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:26px 44px;align-items:start}.det .main{max-width:280px;margin:auto}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.fields .w{grid-column:1/-1}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.shots div{position:relative}.shots .x{position:absolute;right:2px;top:2px;background:#15171a;color:#fff;min-height:28px;text-decoration:none}
+@media(max-width:760px){.det{grid-template-columns:1fr}}
+</style>
+<section id="v-fig" hidden><div class="det">
+  <div><div class="fh"><div><div class="pic main" id="fP"></div><button id="fBig" class="x" hidden>Ver foto maior</button></div>
+    <div><h2 id="fN"></h2><p class="mute sm" id="fI"></p><div class="row two fa"><button id="bWant" data-m="want">Quero</button><button id="bHave" data-m="have">Já tenho</button></div><button id="bSkip" class="x"></button></div></div>
+    <button class="go" id="figRun" style="width:100%;min-height:52px;font-size:17px;margin-top:16px">Buscar o menor preço</button>
+    <details style="margin-top:16px"><summary>Condição, preço pago e anotação</summary><div class="fields">
+      <label>Quantas<input id="fQty" type="number" min="1" step="1"></label>
+      <label>Condição<select id="fCond"><option value="">Não informada</option><option value="new">Nova</option><option value="used">Usada</option></select></label>
+      <label>Paguei, US$<input id="fPaid" type="number" min="0" step="0.01"></label>
+      <label>Pago até, US$<input id="fLimit" type="number" min="0" step="0.5"></label>
+      <label>Código BrickLink<input id="fCode" placeholder="col414" autocomplete="off"></label>
+      <label>Média BrickLink, US$<input id="fRef" type="number" min="0" step="0.01"></label>
+      <label class="w">Anotação<input id="fNote" autocomplete="off"></label>
+    </div></details>
+    <div class="shots" id="shots"></div><p style="margin-top:12px"><button id="addShot">Adicionar minha foto</button><input type="file" id="shot" accept="image/*" multiple hidden></p>
+    <p class="sm" id="fL" style="margin-top:12px"></p></div>
+  <div><style>
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 28px}.pH{grid-column:1/-1;margin-top:22px;font-size:17px}
+.pc{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.pc h4{margin:0;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.pc .pic{padding:4px}.pc.no .pic{opacity:.4}
+.pc button{min-width:84px;font-size:14px;padding:8px 10px}.pc button.on{background:#a8480a;color:#fff}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #8886;margin-right:5px;vertical-align:-1px}
+@media(max-width:480px){.pcs{grid-template-columns:minmax(0,1fr)}.pc{grid-template-columns:64px minmax(0,1fr) auto;gap:12px}}
+</style>
+<div id="pts" style="margin-bottom:36px"><h2>Peças desta figura</h2><p id="pS" role="status" style="margin:8px 0 12px;max-width:72ch"></p><div class="row" id="pA"></div><div class="pcs" id="pG"></div></div>
+    <p class="sm mute" id="oR" style="margin:16px 0 4px"></p><div id="offers"></div></div>
+</div>
+</section>
+
+<style>.sets{display:grid;grid-template-columns:1fr 1fr;gap:34px 52px}.sets .g{display:grid;gap:12px;align-content:start}.sets ol{margin:0;padding-left:22px}@media(max-width:760px){.sets{grid-template-columns:1fr}}</style>
+<section id="v-set" hidden><div class="sets">
+  <div class="g"><h2>Custo total</h2>
+    <label>ZIP code da entrega<input id="sZip" inputmode="numeric" maxlength="5"></label>
+    <label>Imposto sobre a figura, %<input id="sTax" type="number" min="0" step="0.05"></label>
+    <label>Meta por figura, US$<input id="sGoal" type="number" min="1" step="0.5"></label>
+    <label>Frete estimado quando o anúncio não mostra, US$<input id="sEst" type="number" min="0" step="0.5"></label>
+    <p class="mute sm">A taxa de Irvine é 7,75%. Ela entra sobre a figura, não sobre o frete cobrado à parte.</p></div>
+  <div class="g"><h2>Coleção em outro aparelho</h2><p class="sm mute">O link abre o app no celular já com o que você tem e quer. Cada lugar guarda a própria cópia, então use de novo quando mudar algo.</p>
+    <div class="row"><button class="go" id="cOut">Copiar link da coleção</button></div><label>Trazer de um link<input id="cIn" autocomplete="off" placeholder="Cole o link aqui"></label><div class="row"><button id="cGo">Trazer</button></div><p class="sm" id="cT" role="status"></p></div>
+  <div class="g"><h2>Como a busca funciona</h2><p id="hInfoS">Ao tocar em Buscar agora, uma tarefa do Claude procura os anúncios, abre cada um e descarta o que acabou. Ela só roda quando você toca no botão e usa um pouco do limite da sua conta.</p><p class="mute sm">Um anúncio pode acabar minutos depois da conferência. Se isso acontecer, toque em Acabou e ele não volta.</p></div>
+</div></section>
+<p id="save" role="status" class="sm" style="margin-top:26px"></p><p class="sm mute" style="margin-top:6px">Catálogo, peças e fotos: Rebrickable. Códigos do BrickLink: fjmoeller/flosrocketbricks (CC BY-NC). Projeto pessoal, sem ligação com o LEGO Group.</p>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar div{max-width:620px;margin:auto;display:grid;grid-template-columns:1fr 1fr 96px 1fr 1fr;align-items:end}
+.bar button{flex-direction:column;gap:3px;background:none;border-radius:0;font-size:13px;font-weight:500;color:var(--mute);padding:9px 2px 8px;min-height:60px}.bar button.on{background:none;color:var(--blue);font-weight:700}
+.bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar .mid{color:var(--ink);font-weight:700}.bar .mid span{width:64px;height:64px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;margin-top:-34px;box-shadow:0 6px 18px #1477e866}.bar .mid svg{width:30px;height:30px}
+</style>
+<nav class="bar" aria-label="Principal"><div id="nav">
+  <button data-v="cat"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Séries</button>
+  <button data-v="have"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Coleção</button>
+  <button data-v="scan" class="mid"><span><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.500"/></svg></span>Escanear</button>
+  <button data-v="run"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Preços</button>
+  <button data-v="want"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.7-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.500 10c0 5.300-7.500 10-7.500 10z"/></svg>Quero</button>
+</div></nav>
+
+<script>window.SITE=1</script>
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
